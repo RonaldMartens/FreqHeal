@@ -250,6 +250,7 @@ input[type=range]::-moz-range-thumb{width:22px;height:22px;border-radius:50%;bac
 .opt{display:flex;justify-content:space-between;align-items:center;width:100%;text-align:left;padding:12px 14px;border-radius:14px;border:1px solid var(--line);background:rgba(255,255,255,.03);margin-bottom:8px}
 .opt.on{border-color:#fff;background:rgba(255,255,255,.1)}
 .opt small{color:var(--muted)}
+.opt:disabled{opacity:.4;cursor:default}
 .steplist .opt.cur{border-color:var(--accent);background:rgba(139,123,255,.15)}
 .steplist .opt.done{opacity:.5}
 .done-card{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);width:min(440px,calc(100% - 32px));border-radius:28px;padding:28px;text-align:center;z-index:4;background:rgba(16,18,28,.85);animation:fadeUp .4s ease}
@@ -354,6 +355,7 @@ th{font-size:12px;color:var(--muted);font-weight:500;text-transform:uppercase;le
       <button class="icon-btn glass lg" id="stNext" title="Volgende stap">⏭</button>
     </div>
     <div class="st-chips">
+      <button class="chip" data-sheet="sound"><span id="chipSound"></span></button>
       <button class="chip" data-sheet="mix">🎧 Geluidslagen</button>
       <button class="chip" data-sheet="breath">🫁 <span id="chipBreath"></span></button>
       <button class="chip" data-sheet="end">⏱ <span id="chipEnd"></span></button>
@@ -457,6 +459,7 @@ th{font-size:12px;color:var(--muted);font-weight:500;text-transform:uppercase;le
 
 <div id="toast"></div>
 
+<script src="music.js"></script>
 <script>
 "use strict";
 /* ============ Helpers ============ */
@@ -537,7 +540,7 @@ const BUILTIN = [
 
 /* ============ Opslag ============ */
 const KEY = 'freqheal.v1';
-const DEF_SETTINGS = { volume:60, toneLevel:.8, wave:'sine', fade:2, carrier:200, endMode:'once', breath:'off', bgPlay:'auto' };
+const DEF_SETTINGS = { volume:60, toneLevel:.8, wave:'sine', fade:2, carrier:200, endMode:'once', breath:'off', bgPlay:'auto', sound:'freq' };
 let db;
 function load(){
   let d = null; try { d = JSON.parse(localStorage.getItem(KEY)); } catch (e) {}
@@ -557,13 +560,53 @@ const totalSec = p => p.steps.reduce((a, s) => a + s.sec, 0);
 const resolveMode = s => s.mode === 'auto' ? (s.hz < 20 ? 'binaural' : 'tone') : s.mode;
 const MODE_LABEL = { tone:'Pure toon', binaural:'Binaurale beat', isochronic:'Isochrone pulsen' };
 const carrierOf = s => +s.carrier || +db.settings.carrier || 200;
+// Klank: de frequentie zelf, of muziek die erop gestemd is (music.js)
+const SOUND = {
+  freq:    { n:'Alleen frequentie', i:'〰️', s:'Pure toon, binaurale beat of isochrone pulsen, precies zoals het programma is opgebouwd' },
+  ambient: { n:'Ambient',           i:'🌌', s:'Zachte, langzaam verschuivende klankvlakken met af en toe een glinstering' },
+  piano:   { n:'Piano',             i:'🎹', s:'Rustige pianonoten in korte frasen, over een warm klankbed' },
+  bowls:   { n:'Klankschalen',      i:'🔔', s:'Lang naklinkende klankschalen boven een diep klankbed' },
+};
+const soundOf = p => p && p.id !== 'studio' && own(SOUND, db.settings.sound) && db.settings.sound !== 'freq' && window.FHMusicLib ? db.settings.sound : null;
+const musicStep = s => ({ hz:+s.hz, mode:resolveMode(s), carrier:carrierOf(s) });
+const MUSIC_WORKLET = `${window.FHMusicLib || ''}
+const LIB = FHMusicLib();
+class FHMusic extends AudioWorkletProcessor {
+  constructor(o){ super(); const p = o.processorOptions;
+    this.m = LIB.create(p.style); this.cur = p.step; this.prev = null; this.n = 0; this.fs = 0; this.F = 1; this.alive = true; this.a = [0, 0]; this.b = [0, 0];
+    this.port.onmessage = e => { const d = e.data; if (d.stop){ this.alive = false; return; }
+      if (d.step){ this.prev = this.cur; this.cur = d.step; this.fs = this.n; this.F = Math.max(.05, d.fade) * sampleRate; } }; }
+  process(_, outs){
+    const o = outs[0], L = o[0], R = o[1] || o[0], a = this.a, b = this.b;
+    for (let i = 0; i < L.length; i++, this.n++){
+      const t = this.n / sampleRate; this.m.voice(this.cur, t, a);
+      if (this.prev){ const x = (this.n - this.fs) / this.F;
+        if (x >= 1) this.prev = null; else { this.m.voice(this.prev, t, b); a[0] = a[0] * x + b[0] * (1 - x); a[1] = a[1] * x + b[1] * (1 - x); } }
+      L[i] = a[0]; R[i] = a[1];
+    }
+    return this.alive;
+  }
+}
+registerProcessor('fh-music', FHMusic);`;
+async function loadMusicWorklet(ctx){
+  if (!window.FHMusicLib || !ctx.audioWorklet) return false;
+  try {
+    const url = URL.createObjectURL(new Blob([MUSIC_WORKLET], { type:'application/javascript' }));
+    await ctx.audioWorklet.addModule(url); URL.revokeObjectURL(url); return true;
+  } catch (e){ console.warn('Muziek-worklet', e); return false; }
+}
 
 /* ============ Audio: stemmen ============ */
 function softSquare(ctx){ return ctx.createPeriodicWave(new Float32Array(8), new Float32Array([0,1,0,1/3,0,1/5,0,1/7])); }
-function buildVoice(ctx, dest, step, t){
+function buildVoice(ctx, dest, step, t, style){
   const mode = resolveMode(step), carrier = carrierOf(step), wave = db.settings.wave;
   const out = ctx.createGain(); out.gain.value = 0; out.connect(dest);
   const nodes = []; let set;
+  if (style){ // muziek via AudioWorklet; stapwissels worden binnen de worklet overgevloeid
+    const n = new AudioWorkletNode(ctx, 'fh-music', { numberOfInputs:0, outputChannelCount:[2], processorOptions:{ style, step: musicStep(step) } });
+    n.connect(out);
+    return { out, nodes, mode, wave, style, set: s => n.port.postMessage({ step: musicStep(s), fade: +db.settings.fade || 0 }), kill: () => n.port.postMessage({ stop:true }) };
+  }
   const osc = (type, f) => { const o = ctx.createOscillator(); o.type = type; o.frequency.value = f; nodes.push(o); return o; };
   const glide = (p, v) => p.setTargetAtTime(v, ctx.currentTime, 0.06);
   if (mode === 'tone'){
@@ -681,20 +724,24 @@ const engine = {
     this.out = c.createGain(); // pauze-schakelaar
     this.toneBus.connect(this.analyser).connect(this.master); this.ambBus.connect(this.master); this.master.connect(this.out).connect(comp).connect(c.destination);
     this.levels();
+    this.musicReady = loadMusicWorklet(c).then(ok => this.musicOk = ok);
   },
   levels(){ if (!this.ctx) return; const t = this.ctx.currentTime;
     this.master.gain.setTargetAtTime((db.settings.volume / 100) ** 2, t, .05);
     this.toneBus.gain.setTargetAtTime(db.settings.toneLevel, t, .05); },
-  play(step){
+  play(step, style = null){
     this.ensure(); const t = this.ctx.currentTime, f = Math.max(.05, +db.settings.fade || 0);
-    this.release(f); const v = buildVoice(this.ctx, this.toneBus, step, t);
+    if (style && !this.musicOk) style = null; // worklet niet beschikbaar: gewoon de frequentie
+    if (style && this.voice && this.voice.style === style){ this.voice.set(step); return; } // muziek loopt door, alleen de stap wisselt
+    this.release(f); const v = buildVoice(this.ctx, this.toneBus, step, t, style);
     v.out.gain.setValueAtTime(0, t); v.out.gain.linearRampToValueAtTime(1, t + f); this.voice = v;
   },
   retune(step){ const v = this.voice;
+    if (v && v.style){ v.set(step); return; }
     if (v && v.mode === resolveMode(step) && (v.mode !== 'tone' || v.wave === db.settings.wave)) v.set(step.hz, carrierOf(step)); else this.play(step); },
   release(f = .3){ const v = this.voice; if (!v) return; this.voice = null; const t = this.ctx.currentTime;
     v.out.gain.cancelScheduledValues(t); v.out.gain.setValueAtTime(v.out.gain.value, t); v.out.gain.linearRampToValueAtTime(0, t + f);
-    v.nodes.forEach(n => { try { n.stop(t + f + .05); } catch (e) {} }); setTimeout(() => v.out.disconnect(), (f + .3) * 1000); },
+    v.nodes.forEach(n => { try { n.stop(t + f + .05); } catch (e) {} }); setTimeout(() => { v.out.disconnect(); if (v.kill) v.kill(); }, (f + .3) * 1000); },
   ambStart(){ this.ensure(); this.ambOn = true; Object.keys(AMB).forEach(k => { if ((db.ambient[k] || 0) > 0) this.ensureLayer(k); }); },
   ensureLayer(k){ if (!this.layers[k]) this.layers[k] = buildLayer(this.ctx, this.ambBus, k, db.ambient[k] || 0, this.ctx.currentTime); },
   ambSet(k, v){ db.ambient[k] = v; if (!this.ambOn) return; if (v > 0) this.ensureLayer(k);
@@ -767,7 +814,7 @@ const bg = {
     for (const s of p.steps){ steps.push({ hz:+s.hz, sec:s.sec, mode:resolveMode(s), carrier:carrierOf(s), start:st }); st += s.sec; }
     const m = db.settings.endMode, total = m === 'once' ? st : m === 'loop' ? 4 * 3600 : +m * 60;
     const amb = await renderAmbientLoop();
-    const cfg = { sr:STREAM_SR, steps, cycle:st, total, wave:db.settings.wave, tone:db.settings.toneLevel, fade:+db.settings.fade || 0, gain:.6, amb:!!amb };
+    const cfg = { sr:STREAM_SR, style:soundOf(p), steps, cycle:st, total, wave:db.settings.wave, tone:db.settings.toneLevel, fade:+db.settings.fade || 0, gain:.6, amb:!!amb };
     const c = await caches.open('fh-sessions');
     for (const k of await c.keys()) await c.delete(k);
     const base = new URL('fh-session/' + id, location.href).href;
@@ -846,13 +893,15 @@ async function startSession(){
   }
   if (!pl.stream){
     engine.ensure(); if (engine.ctx.state !== 'running') await engine.ctx.resume();
+    if (soundOf(pl.program)) await engine.musicReady;
+    if (!pl.playing) return;
     setOut(true, .01); engine.ambStart(); startStep(0);
   }
   mediaSession(); refreshAll(); renderSheet();
 }
 function startStep(i){ // alleen Web Audio
   const p = pl.program; pl.idx = i; pl.doneBefore = stepStartOf(p, i);
-  engine.play(p.steps[i]); pl.stepStart = clock(); updateStageStatic(); renderSheet();
+  engine.play(p.steps[i], soundOf(p)); pl.stepStart = clock(); updateStageStatic(); renderSheet();
 }
 function pause(){
   if (!pl.playing || pl.paused || pl.preparing) return;
@@ -944,7 +993,10 @@ function updateStageStatic(){
   const person = db.people.find(x => x.id === pl.personId);
   $('#stFor').textContent = pl.playing ? [person ? 'voor ' + person.name : 'voor jezelf', pl.intent].filter(Boolean).join(' · ') : '';
   $('#stHz').textContent = fmtHz(s.hz);
-  $('#stMode').textContent = MODE_LABEL[m] + (m === 'binaural' ? ` · ${fmtHz(carrierOf(s) - s.hz/2)} / ${fmtHz(carrierOf(s) + s.hz/2)} Hz · 🎧 koptelefoon` : m === 'isochronic' ? ` · toon ${fmtHz(carrierOf(s))} Hz` : '');
+  const sty = soundOf(p);
+  $('#chipSound').textContent = sty ? SOUND[sty].i + ' ' + SOUND[sty].n : '🎵 Muziek';
+  if (sty) $('#stMode').textContent = `${SOUND[sty].i} ${SOUND[sty].n} · ` + (m === 'binaural' ? 'binaurale beat in de muziek · 🎧 koptelefoon' : m === 'isochronic' ? `pulseert op ${fmtHz(s.hz)} Hz` : `gestemd op ${fmtHz(s.hz)} Hz`);
+  else $('#stMode').textContent = MODE_LABEL[m] + (m === 'binaural' ? ` · ${fmtHz(carrierOf(s) - s.hz/2)} / ${fmtHz(carrierOf(s) + s.hz/2)} Hz · 🎧 koptelefoon` : m === 'isochronic' ? ` · toon ${fmtHz(carrierOf(s))} Hz` : '');
   $('#stSetup').classList.toggle('hidden', pl.playing);
   $('#stStop').classList.toggle('hidden', !pl.playing);
   $('#stFav').textContent = db.favs.includes(p.id) ? '♥' : '♡';
@@ -991,6 +1043,10 @@ function renderSheet(){
       ${mixRow('tone', '〰️', 'Frequentie', db.settings.toneLevel)}
       <div style="height:1px;background:var(--line);margin:12px 0"></div>
       ${Object.entries(AMB).map(([k, a]) => mixRow(k, a.i, a.n, db.ambient[k] || 0)).join('')}`;
+  } else if (sheetKind === 'sound'){
+    const cur = soundOf(pl.program) || 'freq', studioOn = pl.program?.id === 'studio';
+    b.innerHTML = `<h3>Klank</h3><p class="small muted" style="margin:-6px 0 12px">${studioOn ? 'In de Studio hoor je altijd de frequentie zelf.' : 'Kies je voor muziek, dan zit de frequentie erin verweven: de muziek is gestemd op de draaggolf of toon van elke stap en de beat zit in het klankbed zelf. Gebruik voor binaurale beats een koptelefoon.'}</p>` +
+      Object.entries(SOUND).map(([k, x]) => `<button class="opt ${cur === k ? 'on' : ''}" data-sound="${k}" ${studioOn && k !== 'freq' ? 'disabled' : ''}><span><b>${x.i} ${x.n}</b><br><small>${x.s}</small></span>${cur === k ? '✓' : ''}</button>`).join('');
   } else if (sheetKind === 'breath'){
     b.innerHTML = `<h3>Ademgids</h3>` + Object.entries(BREATH).map(([k, x]) => `<button class="opt ${db.settings.breath === k ? 'on' : ''}" data-breath="${k}"><span><b>${x.n}</b><br><small>${x.s}</small></span>${db.settings.breath === k ? '✓' : ''}</button>`).join('');
   } else if (sheetKind === 'end'){
@@ -1013,10 +1069,19 @@ $('#sheetBody').addEventListener('input', e => {
 $('#sheetBody').addEventListener('click', e => {
   const t = e.target.closest('button'); if (!t) return;
   if (t.dataset.scape !== undefined){ const m = SCAPES[+t.dataset.scape].m; Object.keys(AMB).forEach(k => engine.ambSet(k, m[k] || 0)); save(); renderSheet(); streamRebuild(); }
+  if (t.dataset.sound){ setSound(t.dataset.sound); return; }
   if (t.dataset.breath){ db.settings.breath = t.dataset.breath; breathT0 = performance.now(); save(); renderSheet(); updateStageStatic(); }
   if (t.dataset.end){ db.settings.endMode = t.dataset.end; save(); renderSheet(); updateStageStatic(); streamRebuild(); }
   if (t.dataset.step !== undefined) gotoStep(+t.dataset.step);
 });
+async function setSound(k){
+  if (!own(SOUND, k) || db.settings.sound === k) return;
+  db.settings.sound = k; save(); renderSheet(); updateStageStatic();
+  if (!pl.playing) return;
+  if (pl.stream) return streamRebuild();
+  if (soundOf(pl.program)) await engine.musicReady;
+  if (pl.playing && !pl.stream) engine.play(pl.program.steps[pl.idx], soundOf(pl.program));
+}
 $$('[data-sheet]').forEach(b => b.onclick = e => { e.stopPropagation(); sheetKind === b.dataset.sheet ? closeSheet() : openSheet(b.dataset.sheet); });
 $('#stCanvas').onclick = closeSheet;
 $('#stClose').onclick = hideStage;
@@ -1124,7 +1189,8 @@ async function exportWav(p){
   if (!p) return; const total = totalSec(p);
   if (total > 3600){ alert('WAV-export kan tot 60 minuten. Kort het programma in of maak een kopie met minder stappen.'); return; }
   const amb = Object.entries(db.ambient).filter(([, v]) => v > 0);
-  if (!confirm(`"${p.name}" (${fmt(total)}) exporteren als WAV-bestand?${amb.length ? '\nJe huidige geluidslagen worden meegemixt.' : ''}\nHet bestand wordt ongeveer ${Math.round(total * 32000 * 4 / 1048576)} MB.`)) return;
+  const style = soundOf(p);
+  if (!confirm(`"${p.name}" (${fmt(total)}) exporteren als WAV-bestand?${style ? '\nKlank: ' + SOUND[style].n + '. Muziek berekenen kan een minuut of twee duren.' : ''}${amb.length ? '\nJe huidige geluidslagen worden meegemixt.' : ''}\nHet bestand wordt ongeveer ${Math.round(total * 32000 * 4 / 1048576)} MB.`)) return;
   toast('WAV wordt gemaakt…');
   await new Promise(r => setTimeout(r, 50));
   try {
@@ -1133,7 +1199,7 @@ async function exportWav(p){
     const tb = oc.createGain(); tb.gain.value = db.settings.toneLevel; tb.connect(master);
     const ab = oc.createGain(); ab.connect(master);
     const f = Math.max(.05, +db.settings.fade || 0); let t = 0;
-    p.steps.forEach((s, i) => {
+    if (!style) p.steps.forEach((s, i) => {
       const v = buildVoice(oc, tb, s, t), end = t + s.sec, last = i === p.steps.length - 1, gg = v.out.gain;
       gg.setValueAtTime(0, t); gg.linearRampToValueAtTime(1, t + (i ? f : 2));
       if (last){ gg.setValueAtTime(1, Math.max(t + f, end - 3)); gg.linearRampToValueAtTime(0, end); v.nodes.forEach(n => n.stop(end + .05)); }
@@ -1143,10 +1209,27 @@ async function exportWav(p){
     amb.forEach(([k, v]) => buildLayer(oc, ab, k, v, 0).stop(total + .5));
     ab.gain.setValueAtTime(1, Math.max(0, total - 3)); ab.gain.linearRampToValueAtTime(0, total);
     const buf = await oc.startRendering();
+    if (style) await mixMusic(buf, p, style, master.gain.value * tb.gain.value);
     const blob = encodeWav(buf), a = document.createElement('a');
     a.href = URL.createObjectURL(blob); a.download = p.name.replace(/[^\w\- ]+/g, '').trim() + '.wav'; a.click();
     setTimeout(() => URL.revokeObjectURL(a.href), 5000); toast('⬇ WAV klaar');
   } catch (e){ alert('Export mislukt: ' + e.message); }
+}
+async function mixMusic(buf, p, style, gain){ // zelfde berekening als de service worker, in stukjes zodat de pagina blijft reageren
+  const m = FHMusicLib().create(style), sr = buf.sampleRate, L = buf.getChannelData(0), R = buf.getChannelData(1);
+  const steps = []; let st = 0; for (const s of p.steps){ steps.push({ ...musicStep(s), start:st, sec:s.sec }); st += s.sec; }
+  const N = Math.min(L.length, Math.ceil(st * sr)), F = Math.max(.05, +db.settings.fade || 0), a = [0, 0], b = [0, 0];
+  let i = 0, cur = 0;
+  while (i < N){
+    for (const end = Math.min(N, i + sr * 4); i < end; i++){
+      const t = i / sr; while (cur < steps.length - 1 && t >= steps[cur].start + steps[cur].sec) cur++;
+      const s = steps[cur], tau = t - s.start; m.voice(s, t, a);
+      if (cur > 0 && tau < F){ m.voice(steps[cur - 1], t, b); const x = tau / F; a[0] = a[0] * x + b[0] * (1 - x); a[1] = a[1] * x + b[1] * (1 - x); }
+      const env = Math.max(0, Math.min(1, t / 2, (st - t) / 3)) * gain;
+      L[i] += a[0] * env; R[i] += a[1] * env;
+    }
+    toast(`WAV wordt gemaakt… ${Math.round(i / N * 100)}%`); await new Promise(r => setTimeout(r));
+  }
 }
 function encodeWav(buf){
   const ch = buf.numberOfChannels, sr = buf.sampleRate, n = buf.length, dv = new DataView(new ArrayBuffer(44 + n * ch * 2));
@@ -1445,10 +1528,11 @@ function renderLearn(){
     <div class="learn-grid">
       <div class="panel"><h3 style="margin-bottom:8px">Hersengolven</h3>
         ${BANDS.map(b => `<div class="bandrow"><div><b><span class="swatch" style="background:${b.c}"></span>${b.k}</b><span class="small muted">${b.a}–${b.b === 50 ? '50+' : b.b} Hz</span></div><div class="small">${b.d}</div></div>`).join('')}</div>
-      <div class="panel"><h3 style="margin-bottom:8px">Drie manieren van afspelen</h3>
+      <div class="panel"><h3 style="margin-bottom:8px">Manieren van afspelen</h3>
         <div class="bandrow"><b>🎧 Binauraal</b><div class="small">Twee iets verschillende tonen, één per oor. Je hersenen maken er zelf een beat van. Dit werkt alleen met een koptelefoon.</div></div>
         <div class="bandrow"><b>〰️ Isochroon</b><div class="small">Eén toon die ritmisch aan en uit pulseert. Werkt ook via speakers.</div></div>
         <div class="bandrow"><b>✨ Pure toon</b><div class="small">Een hoorbare frequentie, zoals 528 Hz. Zo worden solfeggio- en chakratonen gespeeld.</div></div>
+        <div class="bandrow"><b>🎵 Als muziek</b><div class="small">Kies in de speler bij <i>Klank</i> voor ambient, piano of klankschalen. De muziek is gestemd op de frequentie en de beat zit in het klankbed verweven, zoals bij slaap- en meditatiemuziek.</div></div>
       </div>
       <div class="panel" style="grid-column:1/-1"><h3 style="margin-bottom:12px">Solfeggio-frequenties</h3>
         <div class="solf">${SOLF.map(s => `<div><b>${s.hz} Hz</b><span class="small muted">${s.n}</span></div>`).join('')}</div>
@@ -1535,6 +1619,7 @@ function shareUrl(p, o){
   const d = { v:1, n:p.name, c:p.cat || 'Eigen', s:p.steps.map(s => [r2(s.hz), s.sec, MODE_CODE[s.mode] || 'a', s.carrier ? r2(+s.carrier) : 0, s.label || '']) };
   if (p.desc) d.d = p.desc;
   if (db.settings.breath !== 'off') d.b = db.settings.breath;
+  if (soundOf(p)) d.m = db.settings.sound;
   if (o.amb){ const a = {}; Object.entries(db.ambient).forEach(([k, v]) => { if (v > 0) a[k] = r2(v); }); if (Object.keys(a).length) d.a = a; }
   if (o.end && db.settings.endMode !== 'once') d.e = db.settings.endMode;
   [['to', o.to], ['from', o.from], ['msg', o.msg], ['i', o.intent]].forEach(([k, v]) => { v = (v || '').trim(); if (v) d[k] = v; });
@@ -1553,7 +1638,7 @@ function parseShare(hash){
     let amb = null;
     if (d.a && typeof d.a === 'object'){ amb = {}; Object.keys(AMB).forEach(k => { if (+d.a[k] > 0) amb[k] = clamp(+d.a[k], 0, 1); }); }
     return { program: { id:'shared', name: str(d.n, 80) || 'Gedeelde sessie', cat: own(CATS, d.c) ? d.c : 'Eigen', desc: str(d.d, 300), steps },
-      breath: own(BREATH, d.b) ? d.b : null, end: own(END, d.e) ? d.e : null, amb,
+      breath: own(BREATH, d.b) ? d.b : null, sound: own(SOUND, d.m) ? d.m : null, end: own(END, d.e) ? d.e : null, amb,
       to: str(d.to, 40), from: str(d.from, 40), msg: str(d.msg, 600), intent: str(d.i, 120) };
   } catch (e){ return null; }
 }
@@ -1595,6 +1680,7 @@ function openSharedFromHash(){
   shared = s; sharedProg = s.program;
   if (s.amb) db.ambient = s.amb;
   if (s.end) db.settings.endMode = s.end;
+  db.settings.sound = s.sound || 'freq';
   save();
   setProgram(sharedProg);
   if (s.breath){ db.settings.breath = s.breath; breathT0 = performance.now(); }

@@ -3,9 +3,10 @@
  * 2. Achtergrondaudio: levert een sessie als "gewoon" WAV-bestand (/fh-stream/<id>.wav),
  *    dat sample voor sample wordt berekend. iOS speelt zo'n audiobestand door bij een vergrendeld scherm.
  */
-const VERSION = 'fh-app-v3';
+importScripts('music.js'); // generatieve muziek (gedeeld met de pagina)
+const VERSION = 'fh-app-v4';
 const SESSIONS = 'fh-sessions';
-const SHELL = ['./', './index.html', './manifest.webmanifest', './icons/icon-192.png', './icons/icon-512.png', './icons/apple-touch-icon.png'];
+const SHELL = ['./', './index.html', './music.js', './manifest.webmanifest', './icons/icon-192.png', './icons/icon-512.png', './icons/apple-touch-icon.png'];
 
 self.addEventListener('install', e => {
   e.waitUntil(caches.open(VERSION).then(c => c.addAll(SHELL)).then(() => self.skipWaiting()));
@@ -53,10 +54,11 @@ function makeSynth(cfg, amb){
   const sq = x => Math.sin(x) + Math.sin(3 * x) / 3 + Math.sin(5 * x) / 5 + Math.sin(7 * x) / 7;
   let pk = 0; for (let i = 0; i < 4000; i++) pk = Math.max(pk, Math.abs(sq(i / 4000 * TAU)));
   steps.forEach(s => s.H = Math.max(1, Math.min(40, Math.floor((SR / 2 - 400) / s.hz))));
-  const wave = cfg.wave;
+  const wave = cfg.wave, music = cfg.style && self.FHMusicLib ? self.FHMusicLib().create(cfg.style) : null;
 
-  function voice(s, tau, o){
-    if (s.mode === 'tone'){
+  function voice(s, tau, o, t){
+    if (music) music.voice(s, t, o); // muziek hangt af van de sessietijd, zodat hij doorloopt over stappen heen
+    else if (s.mode === 'tone'){
       const x = TAU * s.hz * tau; let v = 0;
       if (wave === 'sine') v = Math.sin(x) * .9;
       else if (wave === 'square'){ for (let n = 1; n <= s.H; n += 2) v += Math.sin(n * x) / n; v *= 4 / Math.PI * .3; }
@@ -82,10 +84,10 @@ function makeSynth(cfg, amb){
       let st = steps[cur];
       if (!(tc >= st.start && tc < st.start + st.sec)){ cur = 0; while (cur < steps.length - 1 && tc >= steps[cur].start + steps[cur].sec) cur++; st = steps[cur]; }
       const a0 = k * C + st.start, tau = t - a0;
-      voice(st, tau, A); let L = A[0], R = A[1];
+      voice(st, tau, A, t); let L = A[0], R = A[1];
       if (tau < F && (k > 0 || cur > 0)){ // overgang vanaf de vorige stap
         const p = steps[cur > 0 ? cur - 1 : steps.length - 1];
-        voice(p, t - (a0 - p.sec), B); const x = tau / F; L = L * x + B[0] * (1 - x); R = R * x + B[1] * (1 - x);
+        voice(p, t - (a0 - p.sec), B, t); const x = tau / F; L = L * x + B[0] * (1 - x); R = R * x + B[1] * (1 - x);
       }
       L *= cfg.tone; R *= cfg.tone;
       if (amb){ const m = (n % ambN) * 2; L += amb[m]; R += amb[m + 1]; }
