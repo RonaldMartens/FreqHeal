@@ -12,7 +12,7 @@ Alles draait in de browser. Er is geen server en geen account nodig. Je gegevens
 
 ## Muziek
 
-In de speler kies je bij **🎵 Muziek** een rustig muziekstuk (piano, harp, strijkers, fluit). De frequentie van het programma klinkt dan zacht onder de muziek, en binaurale beats en isochrone pulsen worden gestemd op de grondtoon van het stuk. De verhouding tussen muziek en frequentie regel je bij **Geluidslagen**.
+In de speler kies je bij **🎵 Muziek** een rustig muziekstuk (piano, harp, strijkers, fluit). De frequentie van het programma klinkt dan zacht onder de muziek. De muziek wordt daarbij iets hoger of lager afgespeeld, zodat de frequentie precies op een zuivere toon van het stuk valt; de frequentie zelf verandert niet. De verhouding tussen muziek en frequentie regel je bij **Geluidslagen**.
 
 De muziek is van Kevin MacLeod (incompetech.com), onder Creative Commons: By Attribution 4.0. Zie [music/CREDITS.md](music/CREDITS.md). De muziek zit niet in de WAV-export en wordt niet offline bewaard.
 

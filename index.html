@@ -241,6 +241,7 @@ input[type=range]::-moz-range-thumb{width:22px;height:22px;border-radius:50%;bac
 .sheet{position:absolute;left:50%;bottom:0;transform:translate(-50%,105%);width:min(560px,100%);max-height:70vh;overflow:auto;border-radius:26px 26px 0 0;padding:10px 20px max(24px,env(safe-area-inset-bottom));transition:transform .35s cubic-bezier(.2,.8,.2,1);z-index:3;background:rgba(16,18,28,.88)}
 .sheet.open{transform:translate(-50%,0)}
 .sheet-grip{width:44px;height:5px;border-radius:3px;background:rgba(255,255,255,.25);margin:4px auto 14px}
+.sheet-x{position:sticky;top:0;float:right;margin-right:-8px;width:34px;height:34px;font-size:14px;z-index:1;background:rgba(30,32,46,.95)}
 .sheet h3{font-size:18px;margin-bottom:12px}
 .mixrow{display:grid;grid-template-columns:34px 1fr 46px;align-items:center;gap:10px;margin:10px 0}
 .mixrow .ic{font-size:22px;text-align:center}
@@ -366,7 +367,7 @@ th{font-size:12px;color:var(--muted);font-weight:500;text-transform:uppercase;le
       <button class="chip hidden" id="stStop">■ Stoppen</button>
     </div>
   </div>
-  <div class="sheet glass" id="sheet"><div class="sheet-grip"></div><div id="sheetBody"></div></div>
+  <div class="sheet glass" id="sheet"><button class="icon-btn sheet-x" id="sheetX" aria-label="Sluiten">✕</button><div class="sheet-grip"></div><div id="sheetBody"></div></div>
   <div class="done-card glass hidden" id="stGift">
     <div class="emoji">🎁</div>
     <div class="eyebrow" id="giftFrom"></div>
@@ -561,21 +562,32 @@ const resolveMode = s => s.mode === 'auto' ? (s.hz < 20 ? 'binaural' : 'tone') :
 const MODE_LABEL = { tone:'Pure toon', binaural:'Binaurale beat', isochronic:'Isochrone pulsen' };
 /* ============ Muziek (echte opnames, onder de frequentie gemixt) ============ */
 // Kevin MacLeod (incompetech.com), Creative Commons: By Attribution 4.0. Ingekort en opnieuw gecodeerd voor FreqHeal.
-// root = grondtoon van het stuk: binaurale en isochrone draaggolven worden daarop afgestemd, zodat ze meeklinken met de muziek.
+// root/key = grondtoon en toonsoort van de opname. De muziek wordt hoger of lager afgespeeld zodat de frequentie
+// van het programma precies op een zuivere toon van het stuk valt; de frequentie zelf verandert nooit.
 const TRACKS = [
-  { id:'peace',   t:'Peace of Mind',             i:'🌙', root:146.83, dur:1154, file:'music/peace.m4a',   s:'Piano boven een zachte grondtoon in D. Heel rustig, fijn om bij in slaap te vallen' },
-  { id:'deep',    t:'Deep Relaxation',           i:'💤', root:130.81, dur:1141, file:'music/deep.m4a',    s:'Harp, piano en elektrische piano op een warme, lage baslijn' },
-  { id:'winds',   t:'Ancient Winds',             i:'🍃', root:130.81, dur:1197, file:'music/winds.m4a',   s:'Harp en strijkers in een ruim, zwevend klankbeeld' },
-  { id:'river',   t:'River Flute',               i:'🏞️', root:196,    dur:1158, file:'music/river.m4a',   s:'Een vertraagde fluit boven een kabbelende rivier' },
-  { id:'wood',    t:'Wood and Metal and Water',  i:'🎐', root:138.59, dur:1187, file:'music/wood.m4a',    s:'Strijkers, klokjes, piano en windgong: langzaam en organisch' },
-  { id:'organic', t:'Organic Meditations Three', i:'🎹', root:138.59, dur:967,  file:'music/organic.m4a', s:'Piano en strijkers in D♭ groot, zacht en meditatief' },
+  { id:'peace', root:146.83, key:'maj',   t:'Peace of Mind',             i:'🌙', dur:1154, file:'music/peace.m4a',   s:'Piano boven een zachte grondtoon. Heel rustig, fijn om bij in slaap te vallen' },
+  { id:'deep', root:130.81, key:'min',    t:'Deep Relaxation',           i:'💤', dur:1141, file:'music/deep.m4a',    s:'Harp, piano en elektrische piano op een warme, lage baslijn' },
+  { id:'winds', root:130.81, key:'maj',   t:'Ancient Winds',             i:'🍃', dur:1197, file:'music/winds.m4a',   s:'Harp en strijkers in een ruim, zwevend klankbeeld' },
+  { id:'river', root:196, key:'maj',   t:'River Flute',               i:'🏞️', dur:1158, file:'music/river.m4a',   s:'Een vertraagde fluit boven een kabbelende rivier' },
+  { id:'wood', root:138.59, key:'maj',    t:'Wood and Metal and Water',  i:'🎐', dur:1187, file:'music/wood.m4a',    s:'Strijkers, klokjes, piano en windgong: langzaam en organisch' },
+  { id:'organic', root:138.59, key:'maj', t:'Organic Meditations Three', i:'🎹', dur:967,  file:'music/organic.m4a', s:'Piano en strijkers, zacht en meditatief' },
 ];
 const trackById = id => TRACKS.find(t => t.id === id) || null;
 const trackFor = p => p && p.id !== 'studio' ? trackById(db.settings.track) : null;
 const MUSIC_DUCK = .45; // de frequentie klinkt zachter als er muziek onder ligt
-const tuned = (c, root) => { let f = root; while (f * Math.SQRT2 < c) f *= 2; while (f / Math.SQRT2 > c) f /= 2; return Math.round(f * 100) / 100; };
+const PENTA = { maj:[0,2,4,7,9], min:[0,3,5,7,10] }; // pentatonische tonen klinken altijd zuiver bij het stuk
+const PREFER = { 0:0, 7:0, 5:20, 4:30, 3:30, 9:50, 2:60, 10:60 }; // grondtoon en kwint gaan voor (in cent)
+const stepTarget = s => resolveMode(s) === 'tone' ? +s.hz : carrierOf(s);
+function musicRate(tr, f){ // afspeelsnelheid die toon d van het stuk precies op f legt (zo klein mogelijke verschuiving)
+  let best = 1, cost = Infinity;
+  for (const d of PENTA[tr.key]){
+    const c = 1200 * Math.log2(f / (tr.root * 2 ** (d / 12))), cc = ((c % 1200) + 1800) % 1200 - 600, k = Math.abs(cc) + PREFER[d];
+    if (k < cost){ cost = k; best = 2 ** (cc / 1200); }
+  }
+  return best;
+}
 const curProg = () => { try { return pl.program; } catch (e) { return null; } };
-const carrierOf = s => { const c = +s.carrier || +db.settings.carrier || 200, tr = trackFor(curProg()); return tr ? tuned(c, tr.root) : c; };
+const carrierOf = s => +s.carrier || +db.settings.carrier || 200;
 const toneGain = () => db.settings.toneLevel * (trackFor(curProg()) ? MUSIC_DUCK : 1);
 
 /* ============ Audio: stemmen ============ */
@@ -797,7 +809,7 @@ const bg = {
   },
 };
 const music = { // gewoon audio-element: speelt ook door met vergrendeld scherm, naast de frequentiestream
-  el:null, fadeT:null,
+  el:null, fadeT:null, rateT:null,
   get(){
     if (this.el) return this.el;
     const a = this.el = new Audio(); a.loop = true; a.preload = 'auto'; a.setAttribute('playsinline', ''); a.setAttribute('webkit-playsinline', '');
@@ -808,7 +820,15 @@ const music = { // gewoon audio-element: speelt ook door met vergrendeld scherm,
     const a = this.get(); clearInterval(this.fadeT);
     const url = new URL(tr.file, location.href).href;
     if (a.src !== url){ a.src = url; } else a.currentTime = 0;
-    a.volume = this.level(); const p = a.play(); if (p) p.catch(e => console.warn('muziek', e));
+    a.volume = this.level(); this.tune(true); const p = a.play(); if (p) p.catch(e => console.warn('muziek', e));
+  },
+  tune(now){ // muziek op de frequentie van de huidige stap stemmen; tussen stappen glijdt de toon in 4 s mee
+    const a = this.el, tr = trackFor(pl.program), s = pl.program?.steps[pl.idx]; if (!a || !tr || !s) return;
+    const r = musicRate(tr, stepTarget(s)); clearInterval(this.rateT); this.rateT = null;
+    a.preservesPitch = a.mozPreservesPitch = a.webkitPreservesPitch = false;
+    if (now || Math.abs(a.playbackRate - r) < 1e-4){ a.defaultPlaybackRate = a.playbackRate = r; return; }
+    const r0 = a.playbackRate, t0 = performance.now();
+    this.rateT = setInterval(() => { const x = Math.min(1, (performance.now() - t0) / 4000); a.playbackRate = r0 * (r / r0) ** x; if (x >= 1){ clearInterval(this.rateT); this.rateT = null; } }, 100);
   },
   setLevel(){ if (this.el && !this.fadeT) this.el.volume = this.level(); },
   pause(){ if (this.el && this.el.src) this.el.pause(); },
@@ -869,7 +889,7 @@ async function startSession(){
   if (!pl.program || pl.preparing) return;
   const useStream = pl.program.id !== 'studio' && bg.enabled(), tr = trackFor(pl.program);
   if (useStream) bg.unlock(); // moet direct binnen de tik gebeuren (iOS)
-  if (tr) music.start(tr);
+  pl.idx = 0; if (tr) music.start(tr);
   else { engine.ensure(); if (engine.ctx.state !== 'running') engine.ctx.resume(); }
   setAudioSession();
   Object.assign(pl, { playing:true, paused:false, pausedTotal:0, pauseStart:0, startedAt:new Date().toISOString(), loops:0, idx:0, doneBefore:0,
@@ -986,6 +1006,7 @@ function hideStage(){ stageOpen = false; $('#stage').classList.add('hidden'); cl
 
 function updateStageStatic(){
   const p = pl.program; if (!p) return; const c = cat(p.cat), s = p.steps[pl.idx], m = resolveMode(s);
+  if (pl.playing && music.el?.src) music.tune();
   $('#stCat').textContent = c.icon + '  ' + (p.cat || 'Eigen');
   $('#stName').textContent = p.name;
   const person = db.people.find(x => x.id === pl.personId);
@@ -1044,7 +1065,7 @@ function renderSheet(){
   } else if (sheetKind === 'music'){
     const cur = trackFor(pl.program)?.id || '', studioOn = pl.program?.id === 'studio';
     const opt = (id, i, n, sub) => `<button class="opt ${cur === id ? 'on' : ''}" data-track="${id}" ${studioOn && id ? 'disabled' : ''}><span><b>${i} ${n}</b><br><small>${sub}</small></span>${cur === id ? '✓' : ''}</button>`;
-    b.innerHTML = `<h3>Muziek</h3><p class="small muted" style="margin:-6px 0 12px">${studioOn ? 'In de Studio hoor je alleen de frequentie.' : 'De frequentie van het programma klinkt zacht onder de muziek. Binaurale beats en isochrone pulsen worden gestemd op de grondtoon van het stuk. Regel de verhouding bij Geluidslagen.'}</p>` +
+    b.innerHTML = `<h3>Muziek</h3><p class="small muted" style="margin:-6px 0 12px">${studioOn ? 'In de Studio hoor je alleen de frequentie.' : 'De frequentie van het programma klinkt zacht onder de muziek. De muziek wordt gestemd op de frequentie: die valt precies op een toon van het stuk en blijft zelf onveranderd. Regel de verhouding bij Geluidslagen.'}</p>` +
       opt('', '〰️', 'Geen muziek', 'Alleen de frequentie: pure toon, binaurale beat of isochrone pulsen') +
       TRACKS.map(t => opt(t.id, t.i, esc(t.t), `${esc(t.s)} · ${Math.round(t.dur / 60)} min`)).join('') +
       `<div class="credit">Muziek: Kevin MacLeod (<a href="https://incompetech.com" target="_blank" rel="noopener">incompetech.com</a>), Licensed under Creative Commons: By Attribution 4.0, <a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener">creativecommons.org/licenses/by/4.0</a>. Ingekort en opnieuw gecodeerd. Langere sessies herhalen het stuk.</div>`;
@@ -1083,11 +1104,11 @@ function setTrack(id){
   if (!pl.playing) return;
   const tr = trackFor(pl.program);
   if (tr){ music.start(tr); if (pl.paused) music.pause(); } else music.stop(1.5);
-  if (pl.stream) streamRebuild(); // draaggolf en niveau veranderen mee
-  else engine.play(pl.program.steps[pl.idx]);
+  if (pl.stream) streamRebuild(); // frequentie klinkt zachter onder de muziek
 }
 $$('[data-sheet]').forEach(b => b.onclick = e => { e.stopPropagation(); sheetKind === b.dataset.sheet ? closeSheet() : openSheet(b.dataset.sheet); });
 $('#stCanvas').onclick = closeSheet;
+$('#sheetX').onclick = e => { e.stopPropagation(); closeSheet(); };
 $('#stClose').onclick = hideStage;
 function goHome(){
   const wasPlaying = pl.playing;
@@ -1518,7 +1539,7 @@ function renderLearn(){
         <div class="bandrow"><b>🎧 Binauraal</b><div class="small">Twee iets verschillende tonen, één per oor. Je hersenen maken er zelf een beat van. Dit werkt alleen met een koptelefoon.</div></div>
         <div class="bandrow"><b>〰️ Isochroon</b><div class="small">Eén toon die ritmisch aan en uit pulseert. Werkt ook via speakers.</div></div>
         <div class="bandrow"><b>✨ Pure toon</b><div class="small">Een hoorbare frequentie, zoals 528 Hz. Zo worden solfeggio- en chakratonen gespeeld.</div></div>
-        <div class="bandrow"><b>🎵 Met muziek</b><div class="small">Kies in de speler bij <i>Muziek</i> een rustig stuk. De frequentie klinkt zacht eronder, en binaurale beats worden gestemd op de grondtoon van de muziek.</div></div>
+        <div class="bandrow"><b>🎵 Met muziek</b><div class="small">Kies in de speler bij <i>Muziek</i> een rustig stuk. De muziek wordt gestemd op de frequentie van het programma, die zelf precies hetzelfde blijft en zacht onder de muziek klinkt.</div></div>
       </div>
       <div class="panel" style="grid-column:1/-1"><h3 style="margin-bottom:12px">Solfeggio-frequenties</h3>
         <div class="solf">${SOLF.map(s => `<div><b>${s.hz} Hz</b><span class="small muted">${s.n}</span></div>`).join('')}</div>
