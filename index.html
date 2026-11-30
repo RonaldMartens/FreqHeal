@@ -500,6 +500,7 @@ const CATS = {
   'Aarding':    { icon:'🌍', g:['#2fbf6b','#12482c'], tag:'Terug naar de aarde' },
   'Chakra':     { icon:'🌈', g:['#ec4899','#5b5cf0'], tag:'Energiecentra in balans' },
   'Solfeggio':  { icon:'✨', g:['#f472b6','#8a2be2'], tag:'Eeuwenoude heilige tonen' },
+  'ASMR':       { icon:'🤫', g:['#e08ab8','#3a2a6b'], tag:'Fluisteren, van oor tot oor' },
   'Eigen':      { icon:'🛠️', g:['#6b7a99','#222a3d'], tag:'Jouw eigen creaties' },
 };
 const cat = name => CATS[name] || CATS.Eigen;
@@ -543,12 +544,18 @@ const BUILTIN = [
     steps:[S(174,3,'tone','Fundament'),S(285,3,'tone','Weefsel'),S(396,3,'tone','Loslaten'),S(417,3,'tone','Verandering'),S(528,3,'tone','Harmonie'),S(639,3,'tone','Verbinding'),S(741,3,'tone','Expressie'),S(852,3,'tone','Intuïtie'),S(963,3,'tone','Eenheid')] },
   { id:'b-528', name:'528 Hz Harmonie', cat:'Solfeggio', desc:'Eén lange sessie op 528 Hz, ook wel de "liefdesfrequentie" genoemd.', steps:[S(528,15,'tone','Harmonie')] },
   { id:'b-396', name:'396 Hz Loslaten', cat:'Solfeggio', desc:'Traditioneel gekoppeld aan het loslaten van angst en schuld.', steps:[S(396,12,'tone','Loslaten')] },
+  { id:'b-asmr-sleep', name:'Whispered Sleep', cat:'ASMR', voice:'sleep', desc:'Een zachte vrouwenstem fluistert je van oor tot oor in slaap (Engels), op een binaurale beat van theta naar delta. Koptelefoon op.',
+    steps:[S(6,5,'binaural','Theta'),S(4,5,'binaural','Theta/delta'),S(2,15,'binaural','Delta')] },
+  { id:'b-asmr-body', name:'Body Scan', cat:'ASMR', voice:'body', desc:'Gefluisterde body scan (Engels): van je kruin tot je tenen ontspant alles, op alfa die langzaam naar theta zakt. Koptelefoon op.',
+    steps:[S(10,4,'binaural','Alfa'),S(8,6,'binaural','Alfa/theta'),S(6,5,'binaural','Theta')] },
+  { id:'b-asmr-breathe', name:'Breathe With Me', cat:'ASMR', voice:'breathe', desc:'Rustig ademen op het ritme van een fluisterstem (Engels): 5 tellen in, 5 tellen uit, op een alfabeat. Koptelefoon op.',
+    steps:[S(10,10,'binaural','Alfa')] },
   { id:'b-963', name:'963 Hz Kruin', cat:'Solfeggio', desc:'De hoogste solfeggio-toon, gekoppeld aan eenheid en verbinding met het grotere geheel.', steps:[S(963,12,'tone','Eenheid')] },
 ];
 
 /* ============ Opslag ============ */
 const KEY = 'freqheal.v1';
-const DEF_SETTINGS = { volume:60, toneLevel:.8, wave:'sine', fade:2, carrier:200, endMode:'once', breath:'off', bgPlay:'auto', track:'', musicLevel:.8 };
+const DEF_SETTINGS = { volume:60, toneLevel:.8, wave:'sine', fade:2, carrier:200, endMode:'once', breath:'off', bgPlay:'auto', track:'', musicLevel:.8, voiceLevel:1 };
 let db;
 function load(){
   let d = null; try { d = JSON.parse(localStorage.getItem(KEY)); } catch (e) {}
@@ -579,6 +586,10 @@ const TRACKS = [
   { id:'wood', root:138.59, key:'maj',    t:'Wood and Metal and Water',  i:'🎐', dur:1187, file:'music/wood.m4a',    s:'Strijkers, klokjes, piano en windgong: langzaam en organisch' },
   { id:'organic', root:138.59, key:'maj', t:'Organic Meditations Three', i:'🎹', dur:967,  file:'music/organic.m4a', s:'Piano en strijkers, zacht en meditatief' },
 ];
+// Gefluisterde stem (ASMR): gegenereerd met ElevenLabs (stem 'Gentle Gemma'), daarna ear-to-ear gemaakt voor FreqHeal.
+const VOICES = { sleep:{ file:'music/asmr-sleep.m4a' }, body:{ file:'music/asmr-body.m4a' }, breathe:{ file:'music/asmr-breathe.m4a' } };
+const voiceFor = p => p && own(VOICES, p.voice) ? VOICES[p.voice] : null;
+const VOICE_DUCK = .5; // onder een fluisterstem klinkt de frequentie nog zachter
 const trackById = id => TRACKS.find(t => t.id === id) || null;
 const trackFor = p => p && p.id !== 'studio' ? trackById(db.settings.track) : null;
 const MUSIC_DUCK = .45; // de frequentie klinkt zachter als er muziek onder ligt
@@ -595,7 +606,7 @@ function musicRate(tr, f){ // afspeelsnelheid die toon d van het stuk precies op
 }
 const curProg = () => { try { return pl.program; } catch (e) { return null; } };
 const carrierOf = s => +s.carrier || +db.settings.carrier || 200;
-const toneGain = () => db.settings.toneLevel * (trackFor(curProg()) ? MUSIC_DUCK : 1);
+const toneGain = () => db.settings.toneLevel * (trackFor(curProg()) ? MUSIC_DUCK : 1) * (voiceFor(curProg()) ? VOICE_DUCK : 1);
 
 /* ============ Audio: stemmen ============ */
 function softSquare(ctx){ return ctx.createPeriodicWave(new Float32Array(8), new Float32Array([0,1,0,1/3,0,1/5,0,1/7])); }
@@ -785,8 +796,8 @@ const bg = {
   el(){
     if (this.audio) return this.audio;
     const a = this.audio = new Audio(); a.preload = 'auto'; a.setAttribute('playsinline', ''); a.setAttribute('webkit-playsinline', '');
-    a.addEventListener('pause', () => { if (Date.now() < this.ignoreUntil || !pl.stream || !pl.playing || pl.preparing || a.ended) return; if (!pl.paused){ pl.paused = true; music.pause(); refreshAll(); } });
-    a.addEventListener('play', () => { if (Date.now() < this.ignoreUntil || !pl.stream || !pl.playing) return; if (pl.paused){ pl.paused = false; music.resume(); refreshAll(); } });
+    a.addEventListener('pause', () => { if (Date.now() < this.ignoreUntil || !pl.stream || !pl.playing || pl.preparing || a.ended) return; if (!pl.paused){ pl.paused = true; music.pause(); voice.pause(); refreshAll(); } });
+    a.addEventListener('play', () => { if (Date.now() < this.ignoreUntil || !pl.stream || !pl.playing) return; if (pl.paused){ pl.paused = false; music.resume(); voice.resume(); refreshAll(); } });
     a.addEventListener('ended', () => { if (pl.stream && pl.playing && !pl.preparing) finish(true); });
     return a;
   },
@@ -839,13 +850,29 @@ const music = { // gewoon audio-element: speelt ook door met vergrendeld scherm,
   },
   setLevel(){ if (this.el && !this.fadeT) this.el.volume = this.level(); },
   pause(){ if (this.el && this.el.src) this.el.pause(); },
-  resume(){ if (this.el && this.el.src && this.el.paused){ const p = this.el.play(); if (p) p.catch(() => {}); } },
+  resume(){ if (this.el && this.el.src && this.el.paused && !this.el.ended){ const p = this.el.play(); if (p) p.catch(() => {}); } },
   stop(f = 1){
     const a = this.el; if (!a || !a.src) return; clearInterval(this.fadeT);
     const v0 = a.volume, t0 = performance.now(), end = () => { clearInterval(this.fadeT); this.fadeT = null; a.pause(); a.removeAttribute('src'); a.load(); };
     if (f <= .1 || a.paused) return end();
     this.fadeT = setInterval(() => { const x = (performance.now() - t0) / (f * 1000); if (x >= 1) return end(); try { a.volume = v0 * (1 - x); } catch (e) {} }, 50);
   },
+};
+const voice = { // fluisterstem: speelt één keer vanaf het begin van de sessie
+  el:null, fadeT:null,
+  get(){
+    if (this.el) return this.el;
+    const a = this.el = new Audio(); a.preload = 'auto'; a.setAttribute('playsinline', ''); a.setAttribute('webkit-playsinline', '');
+    return a;
+  },
+  level(){ return clamp(db.settings.volume / 100 * db.settings.voiceLevel, 0, 1); },
+  start(v){ // binnen de tik aanroepen (iOS)
+    const a = this.get(); clearInterval(this.fadeT); this.fadeT = null;
+    const url = new URL(v.file, location.href).href;
+    if (a.src !== url) a.src = url; else a.currentTime = 0;
+    a.volume = this.level(); const p = a.play(); if (p) p.catch(e => console.warn('stem', e));
+  },
+  setLevel: music.setLevel, pause: music.pause, resume: music.resume, stop: music.stop,
 };
 let rebuildT = null;
 function streamRebuild(){ // mixer of duur aangepast tijdens het afspelen: bestand opnieuw opbouwen en verder op dezelfde plek
@@ -896,8 +923,9 @@ async function startSession(){
   if (!pl.program || pl.preparing) return;
   const useStream = pl.program.id !== 'studio' && bg.enabled(), tr = trackFor(pl.program);
   if (useStream) bg.unlock(); // moet direct binnen de tik gebeuren (iOS)
-  pl.idx = 0; if (tr) music.start(tr);
   else { engine.ensure(); if (engine.ctx.state !== 'running') engine.ctx.resume(); }
+  pl.idx = 0; if (tr) music.start(tr);
+  const vc = voiceFor(pl.program); if (vc) voice.start(vc);
   setAudioSession();
   Object.assign(pl, { playing:true, paused:false, pausedTotal:0, pauseStart:0, startedAt:new Date().toISOString(), loops:0, idx:0, doneBefore:0,
     stream:useStream, preparing:useStream, lastPlayed:0, lastElapsed:0 });
@@ -928,13 +956,13 @@ function startStep(i){ // alleen Web Audio
 }
 function pause(){
   if (!pl.playing || pl.paused || pl.preparing) return;
-  music.pause();
+  music.pause(); voice.pause();
   if (pl.stream){ pl.paused = true; bg.audio.pause(); return; }
   pl.pauseStart = engine.ctx.currentTime; pl.paused = true; setOut(false);
 }
 function resume(){
   if (!pl.playing || !pl.paused) return;
-  pl.paused = false; music.resume();
+  pl.paused = false; music.resume(); voice.resume();
   if (pl.stream){ bg.audio.play().catch(() => {}); return; }
   pl.pausedTotal += engine.ctx.currentTime - pl.pauseStart;
   if (engine.ctx.state !== 'running') engine.ctx.resume(); setOut(true);
@@ -983,7 +1011,7 @@ function finish(completed){
 }
 function stopAudio(f){
   clearInterval(pl.timer); clearTimeout(rebuildT);
-  music.stop(f);
+  music.stop(f); voice.stop(f);
   if (pl.stream) bg.stop();
   else if (engine.ctx){ if (pl.paused) f = .05; engine.release(f); engine.ambStop(f); }
   Object.assign(pl, { playing:false, paused:false, preparing:false, stream:false, idx:0, doneBefore:0, loops:0 });
@@ -1067,6 +1095,7 @@ function renderSheet(){
       ${mixRow('vol', '🔊', 'Hoofdvolume', db.settings.volume / 100)}
       ${mixRow('tone', '〰️', 'Frequentie', db.settings.toneLevel)}
       ${trackFor(pl.program) ? mixRow('music', '🎵', 'Muziek', db.settings.musicLevel) : ''}
+      ${voiceFor(pl.program) ? mixRow('voice', '🤫', 'Fluisterstem', db.settings.voiceLevel) : ''}
       <div style="height:1px;background:var(--line);margin:12px 0"></div>
       ${Object.entries(AMB).map(([k, a]) => mixRow(k, a.i, a.n, db.ambient[k] || 0)).join('')}`;
   } else if (sheetKind === 'music'){
@@ -1090,8 +1119,9 @@ const mixRow = (k, ic, n, v) => `<div class="mixrow"><span class="ic">${ic}</spa
 $('#sheetBody').addEventListener('input', e => {
   const k = e.target.dataset.mix; if (!k) return; const v = e.target.value / 100;
   e.target.closest('.mixrow').querySelector('output').textContent = e.target.value + '%';
-  if (k === 'vol'){ db.settings.volume = +e.target.value; engine.levels(); music.setLevel(); if (bg.audio) bg.audio.volume = db.settings.volume / 100; }
+  if (k === 'vol'){ db.settings.volume = +e.target.value; engine.levels(); music.setLevel(); voice.setLevel(); if (bg.audio) bg.audio.volume = db.settings.volume / 100; }
   else if (k === 'music'){ db.settings.musicLevel = v; music.setLevel(); }
+  else if (k === 'voice'){ db.settings.voiceLevel = v; voice.setLevel(); }
   else if (k === 'tone'){ db.settings.toneLevel = v; engine.levels(); streamRebuild(); }
   else { engine.ambSet(k, v); streamRebuild(); }
   save();
@@ -1221,7 +1251,7 @@ async function exportWav(p){
   if (!p) return; const total = totalSec(p);
   if (total > 3600){ alert('WAV-export kan tot 60 minuten. Kort het programma in of maak een kopie met minder stappen.'); return; }
   const amb = Object.entries(db.ambient).filter(([, v]) => v > 0);
-  if (!confirm(`"${p.name}" (${fmt(total)}) exporteren als WAV-bestand?${trackFor(p) ? '\nDe muziek zit niet in het bestand, alleen de frequentie.' : ''}${amb.length ? '\nJe huidige geluidslagen worden meegemixt.' : ''}\nHet bestand wordt ongeveer ${Math.round(total * 32000 * 4 / 1048576)} MB.`)) return;
+  if (!confirm(`"${p.name}" (${fmt(total)}) exporteren als WAV-bestand?${trackFor(p) || voiceFor(p) ? '\nMuziek en fluisterstem zitten niet in het bestand, alleen de frequentie.' : ''}${amb.length ? '\nJe huidige geluidslagen worden meegemixt.' : ''}\nHet bestand wordt ongeveer ${Math.round(total * 32000 * 4 / 1048576)} MB.`)) return;
   toast('WAV wordt gemaakt…');
   await new Promise(r => setTimeout(r, 50));
   try {
@@ -1546,6 +1576,7 @@ function renderLearn(){
         <div class="bandrow"><b>🎧 Binauraal</b><div class="small">Twee iets verschillende tonen, één per oor. Je hersenen maken er zelf een beat van. Dit werkt alleen met een koptelefoon.</div></div>
         <div class="bandrow"><b>〰️ Isochroon</b><div class="small">Eén toon die ritmisch aan en uit pulseert. Werkt ook via speakers.</div></div>
         <div class="bandrow"><b>✨ Pure toon</b><div class="small">Een hoorbare frequentie, zoals 528 Hz. Zo worden solfeggio- en chakratonen gespeeld.</div></div>
+        <div class="bandrow"><b>🤫 ASMR</b><div class="small">Gefluisterde begeleiding die van je ene naar je andere oor beweegt. Er is geen frequentie die tintelingen ("braingasms") opwekt: die komen van zachte, lage geluiden en het gevoel van persoonlijke aandacht. In de ASMR-programma's klinkt de binaurale beat daarom zacht onder de stem. Gebruik een koptelefoon.</div></div>
         <div class="bandrow"><b>🎵 Met muziek</b><div class="small">Kies in de speler bij <i>Muziek</i> een rustig stuk. De muziek wordt gestemd op de frequentie van het programma, die zelf precies hetzelfde blijft en zacht onder de muziek klinkt.</div></div>
       </div>
       <div class="panel" style="grid-column:1/-1"><h3 style="margin-bottom:12px">Solfeggio-frequenties</h3>
@@ -1634,6 +1665,7 @@ function shareUrl(p, o){
   if (p.desc) d.d = p.desc;
   if (db.settings.breath !== 'off') d.b = db.settings.breath;
   if (trackFor(p)) d.m = db.settings.track;
+  if (voiceFor(p)) d.w = p.voice;
   if (o.amb){ const a = {}; Object.entries(db.ambient).forEach(([k, v]) => { if (v > 0) a[k] = r2(v); }); if (Object.keys(a).length) d.a = a; }
   if (o.end && db.settings.endMode !== 'once') d.e = db.settings.endMode;
   [['to', o.to], ['from', o.from], ['msg', o.msg], ['i', o.intent]].forEach(([k, v]) => { v = (v || '').trim(); if (v) d[k] = v; });
@@ -1651,7 +1683,7 @@ function parseShare(hash){
     if (!steps.length) return null;
     let amb = null;
     if (d.a && typeof d.a === 'object'){ amb = {}; Object.keys(AMB).forEach(k => { if (+d.a[k] > 0) amb[k] = clamp(+d.a[k], 0, 1); }); }
-    return { program: { id:'shared', name: str(d.n, 80) || 'Gedeelde sessie', cat: own(CATS, d.c) ? d.c : 'Eigen', desc: str(d.d, 300), steps },
+    return { program: { id:'shared', name: str(d.n, 80) || 'Gedeelde sessie', cat: own(CATS, d.c) ? d.c : 'Eigen', desc: str(d.d, 300), steps, voice: own(VOICES, d.w) ? d.w : undefined },
       breath: own(BREATH, d.b) ? d.b : null, track: trackById(d.m) ? d.m : '', end: own(END, d.e) ? d.e : null, amb,
       to: str(d.to, 40), from: str(d.from, 40), msg: str(d.msg, 600), intent: str(d.i, 120) };
   } catch (e){ return null; }

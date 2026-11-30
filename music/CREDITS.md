@@ -13,3 +13,15 @@ Alle muziek is van **Kevin MacLeod (incompetech.com)**, gelicenseerd onder
 | `organic.m4a` | "Organic Meditations Three" | volledige lengte |
 
 Aanpassingen voor FreqHeal: in- en uitgefade, op gelijk volume gebracht en opnieuw gecodeerd als AAC (96 kbps).
+
+## Fluisterstem (ASMR)
+
+| Bestand | Programma |
+|---|---|
+| `asmr-sleep.m4a` | Whispered Sleep |
+| `asmr-body.m4a` | Body Scan |
+| `asmr-breathe.m4a` | Breathe With Me |
+
+De gefluisterde stem is gegenereerd met **ElevenLabs** (stem "Gentle Gemma - Wellness Companion", model eleven_v4) op basis van eigen teksten.
+Aanpassingen voor FreqHeal: pauzes verlengd, de stem van oor tot oor laten bewegen (tijds- en niveauverschil tussen de oren), op gelijk volume gebracht en gecodeerd als AAC (96 kbps).
+Gebruik valt onder de voorwaarden van het ElevenLabs-abonnement waarmee de stem is gegenereerd.

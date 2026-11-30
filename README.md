@@ -16,6 +16,10 @@ In de speler kies je bij **🎵 Muziek** een rustig muziekstuk (piano, harp, str
 
 De muziek is van Kevin MacLeod (incompetech.com), onder Creative Commons: By Attribution 4.0. Zie [music/CREDITS.md](music/CREDITS.md). De muziek zit niet in de WAV-export en wordt niet offline bewaard.
 
+## ASMR
+
+De categorie **🤫 ASMR** heeft drie programma's met een gefluisterde Engelse vrouwenstem die van oor tot oor beweegt: *Whispered Sleep*, *Body Scan* en *Breathe With Me*. Een binaurale beat klinkt zacht onder de stem; het volume van de stem regel je bij **Geluidslagen**. Er bestaat geen frequentie die ASMR-tintelingen opwekt, dus de beat is bedoeld voor ontspanning, niet voor de tintelingen. Gebruik een koptelefoon. De stem is gegenereerd met ElevenLabs, zie [music/CREDITS.md](music/CREDITS.md).
+
 ## Doorspelen bij een vergrendeld scherm
 
 Op een telefoon wordt een sessie afgespeeld als gewoon audiobestand (WAV). `sw.js` berekent dat bestand stukje voor stukje terwijl het speelt. Daardoor:
@@ -37,7 +41,7 @@ De hele sessie zit in de link, achter het `#`-teken. Dat deel van de link wordt 
 | Bestand | Wat |
 |---|---|
 | `index.html` | De hele app: interface, audio-engine en opslag |
-| `music/` | Muziekstukken en licentievermelding |
+| `music/` | Muziekstukken, ASMR-stemmen en licentievermelding |
 | `sw.js` | Service worker voor offline gebruik en het afspelen op de achtergrond |
 | `manifest.webmanifest`, `icons/` | Instellingen en iconen voor installatie als app |
 
