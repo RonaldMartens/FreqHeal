@@ -92,9 +92,16 @@ section.active{display:block}
 /* Banner */
 .banner{display:flex;align-items:center;gap:12px;padding:12px 16px;border-radius:16px;margin-bottom:20px;background:linear-gradient(90deg,rgba(139,123,255,.22),rgba(79,209,197,.12));border:1px solid var(--line2)}
 
-/* Moods */
+/* Moods (op desktop: pijlen, muiswiel en slepen) */
 .moods{display:flex;gap:12px;overflow-x:auto;padding:4px 2px 14px;margin:0 -2px 10px;scroll-snap-type:x mandatory;scrollbar-width:none}
 .moods::-webkit-scrollbar{display:none}
+.moods-wrap{position:relative}
+.moods.drag{scroll-snap-type:none;cursor:grabbing}
+.moods.drag .mood{pointer-events:none}
+.mv{position:absolute;top:58px;width:40px;height:40px;border-radius:50%;border:1px solid var(--line2);background:rgba(16,18,28,.85);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);color:#fff;font-size:22px;line-height:1;display:none;place-items:center;z-index:2;transition:opacity .2s}
+.mv.l{left:-10px}.mv.r{right:-10px}
+.mv.off{opacity:0;pointer-events:none}
+@media (hover:hover) and (pointer:fine){ .mv{display:grid} .moods{cursor:grab} }
 .mood{flex:0 0 150px;scroll-snap-align:start;height:150px;border-radius:22px;border:2px solid transparent;padding:14px;text-align:left;position:relative;overflow:hidden;color:#fff;
   background:radial-gradient(circle at 80% 10%,rgba(255,255,255,.3),transparent 50%),linear-gradient(150deg,var(--g0),var(--g1));display:flex;flex-direction:column;justify-content:flex-end;transition:transform .2s,border-color .2s}
 .mood:hover{transform:translateY(-3px)}
@@ -1304,10 +1311,10 @@ function renderDiscover(){
       </button>
     </div>
     ${person && !pl.playing ? `<div class="banner"><span class="avatar" style="width:38px;height:38px;font-size:15px;${avatarStyle(person)}">${initials(person.name)}</span><div style="flex:1"><b>Sessie voor ${esc(person.name)}</b><div class="small muted">Kies hieronder een programma${person.intent ? ' · intentie: ' + esc(person.intent) : ''}</div></div><button class="btn sm" data-clearperson>✕</button></div>` : ''}
-    <div class="moods">
+    <div class="moods-wrap"><button class="mv l off" data-mv="-1" aria-label="Naar links">‹</button><div class="moods">
       <button class="mood all ${!filterCat ? 'on' : ''}" data-cat=""><span class="mi">✦</span><b>Alles</b><small>${allPrograms().length} programma's</small></button>
       ${cats.map(k => { const c = CATS[k]; return `<button class="mood ${filterCat === k ? 'on' : ''}" data-cat="${k}" style="--g0:${c.g[0]};--g1:${c.g[1]}"><span class="mi">${c.icon}</span><b>${k}</b><small>${c.tag}</small></button>`; }).join('')}
-    </div>
+    </div><button class="mv r" data-mv="1" aria-label="Naar rechts">›</button></div>
     ${favs.length && !filterCat ? `<div class="sub">♥ Favorieten</div><div class="grid" style="margin-bottom:28px">${favs.map(card).join('')}</div>` : ''}
     <div class="toolbar"><h2>${filterCat ? CATS[filterCat].icon + ' ' + filterCat : "Alle programma's"}</h2>
       <input id="search" placeholder="🔍  Zoek op naam of Hz…" value="${esc(search)}">
@@ -1725,6 +1732,29 @@ function render(t){ ({ discover: renderDiscover, studio: renderStudio, people: r
 function showTab(t){ currentTab = t; $$('#nav button').forEach(b => b.classList.toggle('active', b.dataset.tab === t));
   $$('main section').forEach(s => s.classList.toggle('active', s.id === t)); render(t); }
 $('#nav').addEventListener('click', e => { const b = e.target.closest('button'); if (b) showTab(b.dataset.tab); });
+/* Horizontale rij met categorieën: ook met een gewone muis te bedienen */
+function moodArrows(m){ const w = m.parentElement; if (!w || !w.classList.contains('moods-wrap')) return; const max = m.scrollWidth - m.clientWidth - 4;
+  w.querySelector('.mv.l').classList.toggle('off', m.scrollLeft <= 4); w.querySelector('.mv.r').classList.toggle('off', m.scrollLeft >= max); }
+document.addEventListener('scroll', e => { if (e.target.classList?.contains('moods')) moodArrows(e.target); }, true);
+const moodSeen = new WeakSet(); // na opnieuw tekenen: gekozen categorie in beeld houden
+new MutationObserver(() => $$('.moods').forEach(m => {
+  if (!moodSeen.has(m)){ moodSeen.add(m); const on = m.querySelector('.mood.on');
+    if (on && on.offsetLeft + on.offsetWidth > m.clientWidth) m.scrollLeft = on.offsetLeft - (m.clientWidth - on.offsetWidth) / 2; }
+  moodArrows(m); })).observe(document.body, { childList:true, subtree:true });
+addEventListener('resize', () => $$('.moods').forEach(moodArrows));
+document.addEventListener('click', e => { const b = e.target.closest('[data-mv]'); if (!b) return; const m = b.parentElement.querySelector('.moods');
+  m.scrollBy({ left: +b.dataset.mv * m.clientWidth * .8, behavior: 'smooth' }); });
+document.addEventListener('wheel', e => { const m = e.target.closest?.('.moods'); if (!m || Math.abs(e.deltaX) > Math.abs(e.deltaY)) return;
+  const max = m.scrollWidth - m.clientWidth; if ((e.deltaY < 0 && m.scrollLeft <= 0) || (e.deltaY > 0 && m.scrollLeft >= max - 1)) return;
+  e.preventDefault(); m.scrollBy({ left: e.deltaY }); }, { passive:false });
+{ let d = null, dragEnd = 0; // slepen met de muis
+  document.addEventListener('pointerdown', e => { const m = e.target.closest('.moods'); if (!m || e.pointerType !== 'mouse' || e.button) return; d = { m, x: e.clientX, l: m.scrollLeft, moved: false }; });
+  addEventListener('pointermove', e => { if (!d) return; const dx = e.clientX - d.x; if (!d.moved && Math.abs(dx) < 6) return;
+    if (!d.moved){ d.moved = true; d.m.classList.add('drag'); } d.m.scrollLeft = d.l - dx; });
+  addEventListener('pointerup', () => { if (!d) return; const { m, moved } = d; d = null; if (!moved) return;
+    const l = m.scrollLeft; m.classList.remove('drag'); m.scrollLeft = l; dragEnd = performance.now(); });
+  document.addEventListener('click', e => { if (performance.now() - dragEnd < 80 && e.target.closest('.moods')){ e.stopPropagation(); e.preventDefault(); } }, true);
+}
 document.addEventListener('keydown', e => {
   if (/INPUT|TEXTAREA|SELECT/.test(e.target.tagName) || $('dialog[open]')) return;
   if (e.code === 'Space' && (stageOpen || pl.playing)){ e.preventDefault(); if (e.repeat) return; document.activeElement?.blur?.(); togglePlay(); }
