@@ -18,7 +18,7 @@ De muziek is van Kevin MacLeod (incompetech.com), onder Creative Commons: By Att
 
 ## ASMR
 
-De categorie **🤫 ASMR** heeft drie programma's met een gefluisterde Engelse vrouwenstem die van oor tot oor beweegt: *Whispered Sleep*, *Body Scan* en *Breathe With Me*. Een binaurale beat klinkt zacht onder de stem; het volume van de stem regel je bij **Geluidslagen**. Er bestaat geen frequentie die ASMR-tintelingen opwekt, dus de beat is bedoeld voor ontspanning, niet voor de tintelingen. Gebruik een koptelefoon. De stem is gegenereerd met ElevenLabs, zie [music/CREDITS.md](music/CREDITS.md).
+De categorie **🤫 ASMR** heeft drie programma's met een zachte Engelse vrouwenstem die van oor tot oor beweegt: *Whispered Sleep*, *Body Scan* en *Breathe With Me*. Een binaurale beat klinkt zacht onder de stem; het volume van de stem regel je bij **Geluidslagen**. Er bestaat geen frequentie die ASMR-tintelingen opwekt, dus de beat is bedoeld voor ontspanning, niet voor de tintelingen. Gebruik een koptelefoon. De stem is gegenereerd met het open-source stemmodel Kokoro, zie [music/CREDITS.md](music/CREDITS.md).
 
 ## Doorspelen bij een vergrendeld scherm
 

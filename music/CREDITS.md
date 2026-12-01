@@ -14,7 +14,7 @@ Alle muziek is van **Kevin MacLeod (incompetech.com)**, gelicenseerd onder
 
 Aanpassingen voor FreqHeal: in- en uitgefade, op gelijk volume gebracht en opnieuw gecodeerd als AAC (96 kbps).
 
-## Fluisterstem (ASMR)
+## Stem (ASMR)
 
 | Bestand | Programma |
 |---|---|
@@ -22,6 +22,6 @@ Aanpassingen voor FreqHeal: in- en uitgefade, op gelijk volume gebracht en opnie
 | `asmr-body.m4a` | Body Scan |
 | `asmr-breathe.m4a` | Breathe With Me |
 
-De gefluisterde stem is gegenereerd met **ElevenLabs** (stem "Gentle Gemma - Wellness Companion", model eleven_v4) op basis van eigen teksten.
-Aanpassingen voor FreqHeal: pauzes verlengd, de stem van oor tot oor laten bewegen (tijds- en niveauverschil tussen de oren), op gelijk volume gebracht en gecodeerd als AAC (96 kbps).
-Gebruik valt onder de voorwaarden van het ElevenLabs-abonnement waarmee de stem is gegenereerd.
+De stem is gegenereerd met **Kokoro-82M** ([hexgrad/Kokoro-82M](https://huggingface.co/hexgrad/Kokoro-82M), licentie Apache 2.0, via kokoro-js), stem "af_nicole", op basis van eigen teksten.
+Aanpassingen voor FreqHeal: per zinsdeel gegenereerd met wisselend tempo, toonhoogte en pauzes, de stem van oor tot oor laten bewegen (tijds- en niveauverschil tussen de oren), op gelijk volume gebracht en gecodeerd als AAC (96 kbps).
+De gegenereerde audio mag vrij gebruikt worden, ook commercieel (Apache 2.0).
