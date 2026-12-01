@@ -655,9 +655,10 @@ const SCAPES = [
   { n:'🎧 Diepe focus', m:{ brown:.55 } },
 ];
 const bufCache = {};
-function getBuf(ctx, kind, secs){
-  secs = secs || (kind === 'bowl' ? 13 : 9);
-  const key = kind + ctx.sampleRate + '_' + secs; if (bufCache[key]) return bufCache[key];
+const BOWL_PARTS = [[1,1,7],[2.76,.5,4.5],[5.4,.28,2.6],[8.93,.14,1.6]], BOWL_PERIOD = 13; // klankschaal: boventonen [verhouding, sterkte, uitklinktijd]
+function getBuf(ctx, kind, secs, f0 = 174){
+  secs = secs || (kind === 'bowl' ? BOWL_PERIOD : 9);
+  const key = kind + ctx.sampleRate + '_' + secs + (kind === 'bowl' ? '_' + f0 : ''); if (bufCache[key]) return bufCache[key];
   const sr = ctx.sampleRate, len = Math.floor(sr * secs), X = Math.floor(sr * .5);
   const buf = ctx.createBuffer(2, len, sr);
   for (let ch = 0; ch < 2; ch++){
@@ -685,18 +686,19 @@ function getBuf(ctx, kind, secs){
         for (let j = 0; j < L && p + j < raw.length; j++) raw[p + j] += Math.sin(j / sr * 2 * Math.PI * 180) * a * Math.exp(-j / (L / 5)); }
     }
     if (kind === 'bowl'){
-      const f0 = 174 + ch * .6, parts = [[1,1,7],[2.76,.5,4.5],[5.4,.28,2.6],[8.93,.14,1.6]], st = Math.floor(sr * .05);
+      const st = Math.floor(sr * .05);
       for (let i = st; i < raw.length; i++){ const t = (i - st) / sr; let v = 0;
-        for (const [r, a, dk] of parts) v += Math.sin(2 * Math.PI * f0 * r * t) * a * Math.exp(-t / dk) * (1 + .15 * Math.sin(2 * Math.PI * .9 * t));
+        for (const [r, a, dk] of BOWL_PARTS) v += Math.sin(2 * Math.PI * f0 * r * t) * a * Math.exp(-t / dk) * (1 + .15 * Math.sin(2 * Math.PI * .9 * t));
         raw[i] = v * .4 * Math.min(1, (i - st) / (sr * .004)); }
     }
     const d = buf.getChannelData(ch);
     for (let i = 0; i < len; i++) d[i] = raw[i];
     for (let i = 0; i < X; i++){ const a = i / X; d[i] = raw[i] * a + raw[len + i] * (1 - a); } // naadloze loop
   }
+  if (kind === 'bowl'){ const ks = Object.keys(bufCache).filter(k => k.startsWith('bowl')); if (ks.length > 12) delete bufCache[ks[0]]; }
   return bufCache[key] = buf;
 }
-function buildLayer(ctx, dest, kind, level, t, loopSecs){
+function buildLayer(ctx, dest, kind, level, t, loopSecs, f0){
   // loopSecs: alles precies periodiek maken (voor de achtergrondmodus)
   const B = k => getBuf(ctx, k, loopSecs ? (k === 'bowl' ? loopSecs / 2 : loopSecs) : 0);
   const q = f => loopSecs ? Math.max(1, Math.round(f * loopSecs)) / loopSecs : f;
@@ -712,12 +714,13 @@ function buildLayer(ctx, dest, kind, level, t, loopSecs){
   if (kind === 'wind'){ src.buffer = B('pink'); const bp = bq('bandpass', 520, .9), sw = ctx.createGain(); sw.gain.value = .55;
     lfo(.06, 320, bp.frequency); lfo(.13, .35, sw.gain); src.connect(bp).connect(sw).connect(g); }
   if (kind === 'fire'){ src.buffer = B('fire'); src.connect(bq('lowpass', 7000)).connect(g); }
-  if (kind === 'bowl'){ src.buffer = B('bowl'); src.connect(g); }
+  if (kind === 'bowl'){ src.buffer = getBuf(ctx, 'bowl', 0, f0); src.connect(g); }
   srcs.forEach(s => s === src ? s.start(t, kind === 'bowl' ? 0 : Math.random() * 8) : s.start(t));
   g.gain.setTargetAtTime(layerGain(kind, level), t, .6);
-  return { g, stop(at){ srcs.forEach(s => { try { s.stop(at); } catch (e) {} }); } };
+  return { g, f0, stop(at){ srcs.forEach(s => { try { s.stop(at); } catch (e) {} }); } };
 }
 const layerGain = (kind, v) => (v * v) * AMB[kind].k;
+const bowlHz = () => { const p = curProg(), st = p && p.steps[pl.idx]; return st ? Math.round(stepTarget(st) * 100) / 100 : 174; }; // klankschaal = de Hz die je hoort
 
 /* ============ Audio: engine ============ */
 const engine = {
@@ -746,7 +749,11 @@ const engine = {
     v.out.gain.cancelScheduledValues(t); v.out.gain.setValueAtTime(v.out.gain.value, t); v.out.gain.linearRampToValueAtTime(0, t + f);
     v.nodes.forEach(n => { try { n.stop(t + f + .05); } catch (e) {} }); setTimeout(() => v.out.disconnect(), (f + .3) * 1000); },
   ambStart(){ this.ensure(); this.ambOn = true; Object.keys(AMB).forEach(k => { if ((db.ambient[k] || 0) > 0) this.ensureLayer(k); }); },
-  ensureLayer(k){ if (!this.layers[k]) this.layers[k] = buildLayer(this.ctx, this.ambBus, k, db.ambient[k] || 0, this.ctx.currentTime); },
+  ensureLayer(k){ if (!this.layers[k]) this.layers[k] = buildLayer(this.ctx, this.ambBus, k, db.ambient[k] || 0, this.ctx.currentTime, 0, bowlHz()); },
+  bowlRetune(){ // klankschaal opnieuw aanslaan op de Hz van de huidige stap; de vorige klinkt rustig uit
+    const L = this.layers.bowl, f = bowlHz(); if (!L || L.f0 === f) return; const t = this.ctx.currentTime;
+    L.g.gain.cancelScheduledValues(t); L.g.gain.setTargetAtTime(0, t, 1.2); L.stop(t + 6);
+    this.layers.bowl = buildLayer(this.ctx, this.ambBus, 'bowl', db.ambient.bowl || 0, t, 0, f); },
   ambSet(k, v){ db.ambient[k] = v; if (!this.ambOn) return; if (v > 0) this.ensureLayer(k);
     const L = this.layers[k]; if (L) L.g.gain.setTargetAtTime(layerGain(k, v), this.ctx.currentTime, .15); },
   ambStop(f = 1){ if (!this.ctx) return; const t = this.ctx.currentTime;
@@ -781,7 +788,7 @@ const STREAM_SR = 32000, AMB_LOOP = 30;
 function setAudioSession(){ try { if (navigator.audioSession) navigator.audioSession.type = 'playback'; } catch (e) {} } // stilschakelaar negeren (iOS 17+)
 const SILENT = URL.createObjectURL(encodeWav({ numberOfChannels:1, sampleRate:8000, length:800, getChannelData:() => new Float32Array(800) }));
 async function renderAmbientLoop(){
-  const act = Object.entries(db.ambient).filter(([, v]) => v > 0); if (!act.length) return null;
+  const act = Object.entries(db.ambient).filter(([k, v]) => v > 0 && k !== 'bowl'); if (!act.length) return null; // klankschaal maakt de service worker per stap
   const L = AMB_LOOP, SR = STREAM_SR, oc = new OfflineAudioContext(2, SR * L * 2, SR);
   const bus = oc.createGain(); bus.connect(oc.destination);
   act.forEach(([k, v]) => buildLayer(oc, bus, k, v, 0, L));
@@ -814,10 +821,10 @@ const bg = {
   stop(){ const a = this.audio; if (!a) return; this.ignoreUntil = Date.now() + 1500; a.pause(); a.removeAttribute('src'); a.load(); },
   async prepare(p){
     const id = uid(), steps = []; let st = 0;
-    for (const s of p.steps){ steps.push({ hz:+s.hz, sec:s.sec, mode:resolveMode(s), carrier:carrierOf(s), start:st }); st += s.sec; }
+    for (const s of p.steps){ steps.push({ hz:+s.hz, sec:s.sec, mode:resolveMode(s), carrier:carrierOf(s), bowl:Math.round(stepTarget(s) * 100) / 100, start:st }); st += s.sec; }
     const m = db.settings.endMode, total = m === 'once' ? st : m === 'loop' ? 4 * 3600 : +m * 60;
     const amb = await renderAmbientLoop();
-    const cfg = { sr:STREAM_SR, steps, cycle:st, total, wave:db.settings.wave, tone:toneGain(), fade:+db.settings.fade || 0, gain:.6, amb:!!amb };
+    const cfg = { sr:STREAM_SR, steps, cycle:st, total, wave:db.settings.wave, tone:toneGain(), fade:+db.settings.fade || 0, gain:.6, amb:!!amb, bowl:(db.ambient.bowl || 0) > 0 ? layerGain('bowl', db.ambient.bowl) : 0, bowlParts:BOWL_PARTS, bowlPeriod:BOWL_PERIOD };
     const c = await caches.open('fh-sessions');
     for (const k of await c.keys()) await c.delete(k);
     const base = new URL('fh-session/' + id, location.href).href;
@@ -952,7 +959,7 @@ async function startSession(){
 }
 function startStep(i){ // alleen Web Audio
   const p = pl.program; pl.idx = i; pl.doneBefore = stepStartOf(p, i);
-  engine.play(p.steps[i]); pl.stepStart = clock(); updateStageStatic(); renderSheet();
+  engine.play(p.steps[i]); engine.bowlRetune(); pl.stepStart = clock(); updateStageStatic(); renderSheet();
 }
 function pause(){
   if (!pl.playing || pl.paused || pl.preparing) return;
@@ -1267,7 +1274,9 @@ async function exportWav(p){
       else { gg.setValueAtTime(1, end); gg.linearRampToValueAtTime(0, end + f); v.nodes.forEach(n => n.stop(end + f + .05)); }
       t = end;
     });
-    amb.forEach(([k, v]) => buildLayer(oc, ab, k, v, 0).stop(total + .5));
+    amb.filter(([k]) => k !== 'bowl').forEach(([k, v]) => buildLayer(oc, ab, k, v, 0).stop(total + .5));
+    if (db.ambient.bowl > 0){ let tb = 0; p.steps.forEach(s => { const L = buildLayer(oc, ab, 'bowl', db.ambient.bowl, tb, 0, Math.round(stepTarget(s) * 100) / 100), e = tb + s.sec;
+      L.g.gain.setTargetAtTime(0, e, 1.2); L.stop(e + 6); tb = e; }); }
     ab.gain.setValueAtTime(1, Math.max(0, total - 3)); ab.gain.linearRampToValueAtTime(0, total);
     const buf = await oc.startRendering();
     const blob = encodeWav(buf), a = document.createElement('a');

@@ -3,7 +3,7 @@
  * 2. Achtergrondaudio: levert een sessie als "gewoon" WAV-bestand (/fh-stream/<id>.wav),
  *    dat sample voor sample wordt berekend. iOS speelt zo'n audiobestand door bij een vergrendeld scherm.
  */
-const VERSION = 'fh-app-v8';
+const VERSION = 'fh-app-v9';
 const SESSIONS = 'fh-sessions';
 const SHELL = ['./', './index.html', './manifest.webmanifest', './icons/icon-192.png', './icons/icon-512.png', './icons/apple-touch-icon.png'];
 
@@ -55,6 +55,19 @@ function makeSynth(cfg, amb){
   let pk = 0; for (let i = 0; i < 4000; i++) pk = Math.max(pk, Math.abs(sq(i / 4000 * TAU)));
   steps.forEach(s => s.H = Math.max(1, Math.min(40, Math.floor((SR / 2 - 400) / s.hz))));
   const wave = cfg.wave;
+  // klankschaal op de Hz van de stap (grondtoon + boventonen), elke bowlPeriod seconden opnieuw aangeslagen
+  const BP = cfg.bowlParts || [], PER = cfg.bowlPeriod || 13, BG = +cfg.bowl || 0;
+  function bowlAt(f0, t){
+    if (t < 0 || t > 40) return 0; let v = 0;
+    for (const [r, a, dk] of BP) v += Math.sin(TAU * f0 * r * t) * a * Math.exp(-t / dk);
+    return v * (1 + .15 * Math.sin(TAU * .9 * t)) * .4 * Math.min(1, t / .004);
+  }
+  function bowl(st, tau, k){
+    const tb = tau % PER; let v = bowlAt(st.bowl, tb);
+    if (tau >= PER) v += bowlAt(st.bowl, tb + PER); // vorige slag klinkt nog na
+    else if (k > 0 || cur > 0){ const p = steps[cur > 0 ? cur - 1 : steps.length - 1]; v += bowlAt(p.bowl, (p.sec % PER) + tau); }
+    return v * BG;
+  }
 
   function voice(s, tau, o){
     if (s.mode === 'tone'){
@@ -90,6 +103,7 @@ function makeSynth(cfg, amb){
       }
       L *= cfg.tone; R *= cfg.tone;
       if (amb){ const m = (n % ambN) * 2; L += amb[m]; R += amb[m + 1]; }
+      if (BG && st.bowl){ const b = bowl(st, tau, k); L += b; R += b; }
       let env = t < 2 ? t / 2 : 1; const te = total - t; if (te < 4) env *= Math.max(0, te / 4);
       out[2 * j] = clip(L * cfg.gain * env) * 32767;
       out[2 * j + 1] = clip(R * cfg.gain * env) * 32767;
