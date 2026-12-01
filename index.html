@@ -500,7 +500,7 @@ const CATS = {
   'Aarding':    { icon:'🌍', g:['#2fbf6b','#12482c'], tag:'Terug naar de aarde' },
   'Chakra':     { icon:'🌈', g:['#ec4899','#5b5cf0'], tag:'Energiecentra in balans' },
   'Solfeggio':  { icon:'✨', g:['#f472b6','#8a2be2'], tag:'Eeuwenoude heilige tonen' },
-  'ASMR':       { icon:'🤫', g:['#e08ab8','#3a2a6b'], tag:'Zachte stem, van oor tot oor' },
+  'Geleide ontspanning': { icon:'🎧', g:['#e08ab8','#3a2a6b'], tag:'Zachte stem, van oor tot oor' },
   'Eigen':      { icon:'🛠️', g:['#6b7a99','#222a3d'], tag:'Jouw eigen creaties' },
 };
 const cat = name => CATS[name] || CATS.Eigen;
@@ -544,11 +544,11 @@ const BUILTIN = [
     steps:[S(174,3,'tone','Fundament'),S(285,3,'tone','Weefsel'),S(396,3,'tone','Loslaten'),S(417,3,'tone','Verandering'),S(528,3,'tone','Harmonie'),S(639,3,'tone','Verbinding'),S(741,3,'tone','Expressie'),S(852,3,'tone','Intuïtie'),S(963,3,'tone','Eenheid')] },
   { id:'b-528', name:'528 Hz Harmonie', cat:'Solfeggio', desc:'Eén lange sessie op 528 Hz, ook wel de "liefdesfrequentie" genoemd.', steps:[S(528,15,'tone','Harmonie')] },
   { id:'b-396', name:'396 Hz Loslaten', cat:'Solfeggio', desc:'Traditioneel gekoppeld aan het loslaten van angst en schuld.', steps:[S(396,12,'tone','Loslaten')] },
-  { id:'b-asmr-sleep', name:'Whispered Sleep', cat:'ASMR', voice:'sleep', desc:'Een zachte vrouwenstem praat je van oor tot oor in slaap (Engels), op een binaurale beat van theta naar delta. Koptelefoon op.',
+  { id:'b-asmr-sleep', name:'Whispered Sleep', cat:'Geleide ontspanning', voice:'sleep', desc:'Een zachte vrouwenstem praat je van oor tot oor in slaap (Engels), op een binaurale beat van theta naar delta. Koptelefoon op.',
     steps:[S(6,5,'binaural','Theta'),S(4,5,'binaural','Theta/delta'),S(2,15,'binaural','Delta')] },
-  { id:'b-asmr-body', name:'Body Scan', cat:'ASMR', voice:'body', desc:'Rustige body scan met een zachte stem (Engels): van je kruin tot je tenen ontspant alles, op alfa die langzaam naar theta zakt. Koptelefoon op.',
+  { id:'b-asmr-body', name:'Body Scan', cat:'Geleide ontspanning', voice:'body', desc:'Rustige body scan met een zachte stem (Engels): van je kruin tot je tenen ontspant alles, op alfa die langzaam naar theta zakt. Koptelefoon op.',
     steps:[S(10,4,'binaural','Alfa'),S(8,6,'binaural','Alfa/theta'),S(6,5,'binaural','Theta')] },
-  { id:'b-asmr-breathe', name:'Breathe With Me', cat:'ASMR', voice:'breathe', desc:'Rustig ademen op het ritme van een zachte stem (Engels): 5 tellen in, 5 tellen uit, op een alfabeat. Koptelefoon op.',
+  { id:'b-asmr-breathe', name:'Breathe With Me', cat:'Geleide ontspanning', voice:'breathe', desc:'Rustig ademen op het ritme van een zachte stem (Engels): 5 tellen in, 5 tellen uit, op een alfabeat. Koptelefoon op.',
     steps:[S(10,10,'binaural','Alfa')] },
   { id:'b-963', name:'963 Hz Kruin', cat:'Solfeggio', desc:'De hoogste solfeggio-toon, gekoppeld aan eenheid en verbinding met het grotere geheel.', steps:[S(963,12,'tone','Eenheid')] },
 ];
@@ -586,7 +586,7 @@ const TRACKS = [
   { id:'wood', root:138.59, key:'maj',    t:'Wood and Metal and Water',  i:'🎐', dur:1187, file:'music/wood.m4a',    s:'Strijkers, klokjes, piano en windgong: langzaam en organisch' },
   { id:'organic', root:138.59, key:'maj', t:'Organic Meditations Three', i:'🎹', dur:967,  file:'music/organic.m4a', s:'Piano en strijkers, zacht en meditatief' },
 ];
-// Zachte stem (ASMR): gegenereerd met Kokoro TTS (open source, Apache 2.0, stem 'af_nicole'), daarna ear-to-ear gemaakt voor FreqHeal.
+// Zachte stem (geleide ontspanning): gegenereerd met Kokoro TTS (open source, Apache 2.0, stem 'af_nicole'), daarna ear-to-ear gemaakt voor FreqHeal.
 const VOICES = { sleep:{ file:'music/asmr-sleep.m4a' }, body:{ file:'music/asmr-body.m4a' }, breathe:{ file:'music/asmr-breathe.m4a' } };
 const voiceFor = p => p && own(VOICES, p.voice) ? VOICES[p.voice] : null;
 const VOICE_DUCK = .5; // onder de stem klinkt de frequentie nog zachter
@@ -865,7 +865,7 @@ const music = { // gewoon audio-element: speelt ook door met vergrendeld scherm,
     this.fadeT = setInterval(() => { const x = (performance.now() - t0) / (f * 1000); if (x >= 1) return end(); try { a.volume = v0 * (1 - x); } catch (e) {} }, 50);
   },
 };
-const voice = { // ASMR-stem: speelt één keer vanaf het begin van de sessie
+const voice = { // stem: speelt één keer vanaf het begin van de sessie
   el:null, fadeT:null,
   get(){
     if (this.el) return this.el;
@@ -1102,7 +1102,7 @@ function renderSheet(){
       ${mixRow('vol', '🔊', 'Hoofdvolume', db.settings.volume / 100)}
       ${mixRow('tone', '〰️', 'Frequentie', db.settings.toneLevel)}
       ${trackFor(pl.program) ? mixRow('music', '🎵', 'Muziek', db.settings.musicLevel) : ''}
-      ${voiceFor(pl.program) ? mixRow('voice', '🤫', 'Stem', db.settings.voiceLevel) : ''}
+      ${voiceFor(pl.program) ? mixRow('voice', '🗣️', 'Stem', db.settings.voiceLevel) : ''}
       <div style="height:1px;background:var(--line);margin:12px 0"></div>
       ${Object.entries(AMB).map(([k, a]) => mixRow(k, a.i, a.n, db.ambient[k] || 0)).join('')}`;
   } else if (sheetKind === 'music'){
@@ -1585,7 +1585,7 @@ function renderLearn(){
         <div class="bandrow"><b>🎧 Binauraal</b><div class="small">Twee iets verschillende tonen, één per oor. Je hersenen maken er zelf een beat van. Dit werkt alleen met een koptelefoon.</div></div>
         <div class="bandrow"><b>〰️ Isochroon</b><div class="small">Eén toon die ritmisch aan en uit pulseert. Werkt ook via speakers.</div></div>
         <div class="bandrow"><b>✨ Pure toon</b><div class="small">Een hoorbare frequentie, zoals 528 Hz. Zo worden solfeggio- en chakratonen gespeeld.</div></div>
-        <div class="bandrow"><b>🤫 ASMR</b><div class="small">Zachte gesproken begeleiding die van je ene naar je andere oor beweegt. Er is geen frequentie die tintelingen ("braingasms") opwekt: die komen van zachte, lage geluiden en het gevoel van persoonlijke aandacht. In de ASMR-programma's klinkt de binaurale beat daarom zacht onder de stem. Gebruik een koptelefoon.</div></div>
+        <div class="bandrow"><b>🎧 Geleide ontspanning</b><div class="small">Zachte gesproken begeleiding die van je ene naar je andere oor beweegt. Er is geen frequentie die tintelingen ("braingasms") opwekt: die komen van zachte, lage geluiden en het gevoel van persoonlijke aandacht. In deze programma's klinkt de binaurale beat daarom zacht onder de stem. Gebruik een koptelefoon.</div></div>
         <div class="bandrow"><b>🎵 Met muziek</b><div class="small">Kies in de speler bij <i>Muziek</i> een rustig stuk. De muziek wordt gestemd op de frequentie van het programma, die zelf precies hetzelfde blijft en zacht onder de muziek klinkt.</div></div>
       </div>
       <div class="panel" style="grid-column:1/-1"><h3 style="margin-bottom:12px">Solfeggio-frequenties</h3>

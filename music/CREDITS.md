@@ -14,7 +14,7 @@ Alle muziek is van **Kevin MacLeod (incompetech.com)**, gelicenseerd onder
 
 Aanpassingen voor FreqHeal: in- en uitgefade, op gelijk volume gebracht en opnieuw gecodeerd als AAC (96 kbps).
 
-## Stem (ASMR)
+## Stem (geleide ontspanning)
 
 | Bestand | Programma |
 |---|---|
