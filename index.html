@@ -43,7 +43,7 @@ h1,h2,h3{margin:0;letter-spacing:-.01em}
 /* Header */
 .top{position:sticky;top:0;z-index:20;display:flex;align-items:center;gap:18px;padding:max(14px,env(safe-area-inset-top)) max(20px,env(safe-area-inset-right)) 14px max(20px,env(safe-area-inset-left));
   background:rgba(9,10,16,.72);backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px);border-bottom:1px solid var(--line)}
-.brand{display:flex;align-items:center;gap:10px;font-weight:800;font-size:20px;letter-spacing:-.02em}
+.brand{display:flex;align-items:center;gap:10px;text-decoration:none;color:inherit;cursor:pointer;font-weight:800;font-size:20px;letter-spacing:-.02em}
 .logo-orb{width:26px;height:26px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#fff 0,#c4b8ff 18%,#8b7bff 45%,#2b1f7a 100%);
   box-shadow:0 0 18px rgba(139,123,255,.7);animation:breathe 6s ease-in-out infinite}
 .brand .word{background:linear-gradient(90deg,#fff,#c9c2ff 60%,#7fe7dc);-webkit-background-clip:text;background-clip:text;color:transparent}
@@ -350,7 +350,7 @@ th{font-size:12px;color:var(--muted);font-weight:500;text-transform:uppercase;le
 </head>
 <body>
 <header class="top">
-  <div class="brand"><span class="logo-orb"></span><span class="word">FreqHeal</span></div>
+  <a class="brand" href="./" id="brandHome" title="Home" aria-label="FreqHeal, home"><span class="logo-orb"></span><span class="word">FreqHeal</span></a>
   <nav id="nav">
     <button data-tab="discover" class="active"><span>✦</span>Discover</button>
     <button data-tab="studio"><span>◎</span>Studio</button>
@@ -1322,6 +1322,8 @@ function goHome(){
   showTab('discover'); scrollTo({ top:0 });
 }
 $('#stHome').onclick = goHome;
+// Logo linksboven: terug naar Discover (bovenaan, alle programma's); een lopende sessie speelt door in de minispeler
+$('#brandHome').onclick = e => { e.preventDefault(); if (stageOpen) hideStage(); filterCat = ''; search = ''; showTab('discover'); scrollTo({ top:0, behavior:'smooth' }); };
 $('#stPlay').onclick = togglePlay;
 $('#stPrev').onclick = () => jump(-1);
 $('#stNext').onclick = () => jump(1);
