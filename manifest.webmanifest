@@ -1,8 +1,8 @@
 {
   "name": "FreqHeal",
   "short_name": "FreqHeal",
-  "description": "Frequency healing, binaurale beats en solfeggio-tonen voor jezelf en anderen.",
-  "lang": "nl",
+  "description": "Frequency healing, binaural beats and solfeggio tones for yourself and others.",
+  "lang": "en",
   "start_url": "./",
   "scope": "./",
   "display": "standalone",

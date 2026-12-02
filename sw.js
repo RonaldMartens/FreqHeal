@@ -3,7 +3,7 @@
  * 2. Achtergrondaudio: levert een sessie als "gewoon" WAV-bestand (/fh-stream/<id>.wav),
  *    dat sample voor sample wordt berekend. iOS speelt zo'n audiobestand door bij een vergrendeld scherm.
  */
-const VERSION = 'fh-app-v11';
+const VERSION = 'fh-app-v14';
 const SESSIONS = 'fh-sessions';
 const SHELL = ['./', './index.html', './manifest.webmanifest', './icons/icon-192.png', './icons/icon-512.png', './icons/apple-touch-icon.png'];
 
@@ -121,7 +121,7 @@ function makeSynth(cfg, amb){
 async function streamResponse(req, u){
   const id = u.pathname.split('/fh-stream/')[1].replace(/\.wav$/, '');
   const s = await loadSession(id);
-  if (!s) return new Response('Sessie niet gevonden', { status: 404 });
+  if (!s) return new Response('Session not found', { status: 404 });
   const size = s.size; let start = 0, end = size - 1, partial = false;
   const m = /bytes=(\d*)-(\d*)/.exec(req.headers.get('range') || '');
   if (m){

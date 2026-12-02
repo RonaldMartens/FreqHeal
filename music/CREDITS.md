@@ -11,6 +11,18 @@ Alle muziek is van **Kevin MacLeod (incompetech.com)**, gelicenseerd onder
 | `river.m4a` | "River Flute" | ingekort tot 19 min |
 | `wood.m4a` | "Wood and Metal and Water" | ingekort tot 20 min |
 | `organic.m4a` | "Organic Meditations Three" | volledige lengte |
+| `elf.m4a` | "Elf Meditation" | ingekort tot 20 min |
+| `garden.m4a` | "Garden Music" | ingekort tot 20 min |
+| `ethereal.m4a` | "Ethereal Relaxation" | ingekort tot 20 min |
+| `zen.m4a` | "That Zen Moment" | volledige lengte |
+| `healing.m4a` | "Healing" | volledige lengte |
+| `piano.m4a` | "Relaxing Piano Music" | ingekort tot 20 min |
+| `drone.m4a` | "Drone in D" | ingekort tot 20 min |
+| `tranquility.m4a` | "Tranquility Base" | volledige lengte |
+| `manatees.m4a` | "Music for Manatees" | volledige lengte |
+| `fluid.m4a` | "Fluidscape" | ingekort tot 20 min |
+| `almostf.m4a` | "Almost in F" | ingekort tot 20 min |
+| `concentration.m4a` | "Concentration" | ingekort tot 20 min |
 
 Aanpassingen voor FreqHeal: in- en uitgefade, op gelijk volume gebracht en opnieuw gecodeerd als AAC (96 kbps).
 

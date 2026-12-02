@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="nl">
+<html lang="en">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
@@ -27,6 +27,7 @@ body{margin:0;min-height:100vh;color:var(--ink);font:15px/1.55 Outfit,system-ui,
   background:radial-gradient(1100px 600px at 0% -10%,rgba(139,123,255,.20),transparent 60%),
              radial-gradient(900px 500px at 100% 0%,rgba(79,209,197,.13),transparent 60%),var(--bg);background-attachment:fixed}
 button{font:inherit;color:inherit;cursor:pointer}
+button svg{pointer-events:none}
 input,select,textarea{font:inherit;color:var(--ink);background:rgba(255,255,255,.05);border:1px solid var(--line2);border-radius:12px;padding:9px 12px;width:100%;outline:none}
 input:focus,select:focus,textarea:focus{border-color:var(--accent)}
 select option{background:var(--bg2)}
@@ -311,13 +312,13 @@ th{font-size:12px;color:var(--muted);font-weight:500;text-transform:uppercase;le
 <header class="top">
   <div class="brand"><span class="logo-orb"></span><span class="word">FreqHeal</span></div>
   <nav id="nav">
-    <button data-tab="discover" class="active"><span>✦</span>Ontdek</button>
+    <button data-tab="discover" class="active"><span>✦</span>Discover</button>
     <button data-tab="studio"><span>◎</span>Studio</button>
-    <button data-tab="people"><span>♡</span>Mensen</button>
-    <button data-tab="journal"><span>☾</span>Logboek</button>
-    <button data-tab="learn"><span>❋</span>Kennis</button>
+    <button data-tab="people"><span>♡</span>People</button>
+    <button data-tab="journal"><span>☾</span>Journal</button>
+    <button data-tab="learn"><span>❋</span>Learn</button>
   </nav>
-  <button class="icon-btn" id="settingsBtn" title="Instellingen">⚙</button>
+  <button class="icon-btn" id="settingsBtn" title="Settings">⚙</button>
 </header>
 
 <main>
@@ -332,7 +333,7 @@ th{font-size:12px;color:var(--muted);font-weight:500;text-transform:uppercase;le
 <div id="mini" class="mini glass hidden">
   <div class="art" id="miniArt"></div>
   <div class="txt"><b id="miniName"></b><span id="miniSub"></span></div>
-  <button class="round" id="miniPlay" title="Afspelen/pauze"></button>
+  <button class="round" id="miniPlay" title="Play/pause"></button>
   <div class="prog"><i id="miniProg"></i></div>
 </div>
 
@@ -341,11 +342,11 @@ th{font-size:12px;color:var(--muted);font-weight:500;text-transform:uppercase;le
   <canvas id="stCanvas"></canvas>
   <div class="st-top">
     <div class="st-side">
-      <button class="icon-btn glass" id="stHome" title="Home: sessie stoppen en terug naar de hoofdpagina" aria-label="Home"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 10.5 12 3l9 7.5"/><path d="M5 9.5V20a1 1 0 0 0 1 1h4v-6h4v6h4a1 1 0 0 0 1-1V9.5"/></svg></button>
-      <button class="icon-btn glass" id="stClose" title="Minimaliseren: de sessie speelt door onderin beeld (Esc)" aria-label="Minimaliseren"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></button>
+      <button class="icon-btn glass" id="stHome" title="Home: stop the session and go back to the main page" aria-label="Home"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 10.5 12 3l9 7.5"/><path d="M5 9.5V20a1 1 0 0 0 1 1h4v-6h4v6h4a1 1 0 0 0 1-1V9.5"/></svg></button>
+      <button class="icon-btn glass" id="stClose" title="Minimize: the session keeps playing at the bottom of the screen (Esc)" aria-label="Minimize"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></button>
     </div>
     <div class="st-title"><div class="st-cat" id="stCat"></div><div class="st-name" id="stName"></div><div class="st-for" id="stFor"></div></div>
-    <div class="st-side r"><button class="icon-btn glass" id="stFav" title="Favoriet">♡</button></div>
+    <div class="st-side r"><button class="icon-btn glass" id="stFav" title="Favorite">♡</button></div>
   </div>
   <div class="st-center">
     <div class="st-breath" id="stBreath"></div>
@@ -354,27 +355,27 @@ th{font-size:12px;color:var(--muted);font-weight:500;text-transform:uppercase;le
   </div>
   <div class="st-bottom">
     <div class="st-setup glass" id="stSetup">
-      <label>Voor wie<select id="stPerson"></select></label>
-      <label>Intentie<input id="stIntent" placeholder="bijv. rust en herstel"></label>
+      <label>For whom<select id="stPerson"></select></label>
+      <label>Intention<input id="stIntent" placeholder="e.g. rest and recovery"></label>
     </div>
     <div class="st-info"><span id="stStep"></span><span id="stTime"></span></div>
     <div class="st-controls">
-      <button class="icon-btn glass lg" id="stPrev" title="Vorige stap">⏮</button>
-      <button class="play-btn" id="stPlay" title="Afspelen (spatie)"></button>
-      <button class="icon-btn glass lg" id="stNext" title="Volgende stap">⏭</button>
+      <button class="icon-btn glass lg" id="stPrev" title="Previous step">⏮</button>
+      <button class="play-btn" id="stPlay" title="Play (space)"></button>
+      <button class="icon-btn glass lg" id="stNext" title="Next step">⏭</button>
     </div>
     <div class="st-chips">
       <button class="chip" data-sheet="music"><span id="chipMusic"></span></button>
-      <button class="chip" data-sheet="mix">🎧 Geluidslagen</button>
+      <button class="chip" data-sheet="mix">🎧 Sound layers</button>
       <button class="chip" data-sheet="breath">🫁 <span id="chipBreath"></span></button>
       <button class="chip" data-sheet="end">⏱ <span id="chipEnd"></span></button>
-      <button class="chip" data-sheet="steps">☰ Stappen</button>
-      <button class="chip" id="stShare">🔗 Delen</button>
+      <button class="chip" data-sheet="steps">☰ Steps</button>
+      <button class="chip" id="stShare">🔗 Share</button>
       <button class="chip" id="stWav">⬇ WAV</button>
-      <button class="chip hidden" id="stStop">■ Stoppen</button>
+      <button class="chip hidden" id="stStop">■ Stop</button>
     </div>
   </div>
-  <div class="sheet glass" id="sheet"><button class="icon-btn sheet-x" id="sheetX" aria-label="Sluiten">✕</button><div class="sheet-grip"></div><div id="sheetBody"></div></div>
+  <div class="sheet glass" id="sheet"><button class="icon-btn sheet-x" id="sheetX" aria-label="Close">✕</button><div class="sheet-grip"></div><div id="sheetBody"></div></div>
   <div class="done-card glass hidden" id="stGift">
     <div class="emoji">🎁</div>
     <div class="eyebrow" id="giftFrom"></div>
@@ -382,37 +383,37 @@ th{font-size:12px;color:var(--muted);font-weight:500;text-transform:uppercase;le
     <p class="muted" id="giftMeta" style="margin:0"></p>
     <div class="gift-msg hidden" id="giftMsg"></div>
     <div class="gift-tips" id="giftTips"></div>
-    <div class="row" style="justify-content:center"><button class="btn" id="giftSave">＋ Bewaar</button><button class="btn primary" id="giftStart">▶ Start sessie</button></div>
+    <div class="row" style="justify-content:center"><button class="btn" id="giftSave">＋ Save</button><button class="btn primary" id="giftStart">▶ Start session</button></div>
   </div>
   <div class="done-card glass hidden" id="stDone">
     <div class="emoji">✨</div>
-    <h2>Mooi gedaan</h2>
+    <h2>Well done</h2>
     <p class="muted" id="doneInfo"></p>
     <div class="stars" id="doneStars"></div>
-    <textarea id="doneNote" placeholder="Hoe voelde het? Wat viel je op?"></textarea>
-    <div class="row" style="justify-content:center"><button class="btn" id="doneSkip">Sluiten</button><button class="btn primary" id="doneSave">Bewaren in logboek</button></div>
+    <textarea id="doneNote" placeholder="How did it feel? What did you notice?"></textarea>
+    <div class="row" style="justify-content:center"><button class="btn" id="doneSkip">Close</button><button class="btn primary" id="doneSave">Save to journal</button></div>
   </div>
 </div>
 
 <!-- Programma-editor -->
 <dialog id="progDlg">
   <form method="dialog" id="progForm">
-    <h2 id="progDlgTitle">Programma</h2>
+    <h2 id="progDlgTitle">Program</h2>
     <div class="row" style="align-items:flex-start">
-      <label class="f" style="flex:2;min-width:200px"><span>Naam</span><input id="pName" required></label>
-      <label class="f" style="flex:1;min-width:160px"><span>Categorie</span><select id="pCat"></select></label>
+      <label class="f" style="flex:2;min-width:200px"><span>Name</span><input id="pName" required></label>
+      <label class="f" style="flex:1;min-width:160px"><span>Category</span><select id="pCat"></select></label>
     </div>
-    <label class="f"><span>Omschrijving</span><textarea id="pDesc" style="min-height:60px"></textarea></label>
+    <label class="f"><span>Description</span><textarea id="pDesc" style="min-height:60px"></textarea></label>
     <div style="overflow-x:auto">
       <table class="steptbl">
-        <thead><tr><th>Hz</th><th>Min</th><th>Modus</th><th>Draaggolf</th><th>Label</th><th></th></tr></thead>
+        <thead><tr><th>Hz</th><th>Min</th><th>Mode</th><th>Carrier</th><th>Label</th><th></th></tr></thead>
         <tbody id="pSteps"></tbody>
       </table>
     </div>
-    <p class="small muted">Bij <b>Auto</b> wordt alles onder 20 Hz een binaurale beat op de draaggolf, en daarboven een pure toon.</p>
+    <p class="small muted">With <b>Auto</b>, anything below 20 Hz becomes a binaural beat on the carrier, and anything above it a pure tone.</p>
     <div class="row spread" style="margin-top:12px">
-      <button type="button" class="btn" id="pAddStep">+ Stap</button>
-      <div class="row"><button type="button" class="btn" id="pCancel">Annuleren</button><button type="submit" class="btn primary">Opslaan</button></div>
+      <button type="button" class="btn" id="pAddStep">+ Step</button>
+      <div class="row"><button type="button" class="btn" id="pCancel">Cancel</button><button type="submit" class="btn primary">Save</button></div>
     </div>
   </form>
 </dialog>
@@ -420,50 +421,50 @@ th{font-size:12px;color:var(--muted);font-weight:500;text-transform:uppercase;le
 <!-- Persoon-editor -->
 <dialog id="personDlg" style="width:min(520px,calc(100vw - 24px))">
   <form method="dialog" id="personForm">
-    <h2>Persoon</h2>
-    <label class="f"><span>Naam</span><input id="peName" required></label>
-    <label class="f"><span>Standaard intentie</span><input id="peIntent" placeholder="bijv. beter slapen"></label>
-    <label class="f"><span>Notities</span><textarea id="peNotes"></textarea></label>
+    <h2>Person</h2>
+    <label class="f"><span>Name</span><input id="peName" required></label>
+    <label class="f"><span>Default intention</span><input id="peIntent" placeholder="e.g. better sleep"></label>
+    <label class="f"><span>Notes</span><textarea id="peNotes"></textarea></label>
     <div class="row spread">
-      <button type="button" class="btn danger" id="peDelete">Verwijderen</button>
-      <div class="row"><button type="button" class="btn" id="peCancel">Annuleren</button><button type="submit" class="btn primary">Opslaan</button></div>
+      <button type="button" class="btn danger" id="peDelete">Delete</button>
+      <div class="row"><button type="button" class="btn" id="peCancel">Cancel</button><button type="submit" class="btn primary">Save</button></div>
     </div>
   </form>
 </dialog>
 
 <!-- Delen -->
 <dialog id="shareDlg" style="width:min(540px,calc(100vw - 24px))">
-  <h2>🔗 Sessie delen</h2>
+  <h2>🔗 Share session</h2>
   <p class="muted" id="shProg" style="margin:-8px 0 16px"></p>
   <div class="row" style="align-items:flex-start">
-    <label class="f" style="flex:1;min-width:150px"><span>Voor</span><input id="shTo" placeholder="Naam van de ontvanger"></label>
-    <label class="f" style="flex:1;min-width:150px"><span>Van</span><input id="shFrom" placeholder="Jouw naam"></label>
+    <label class="f" style="flex:1;min-width:150px"><span>For</span><input id="shTo" placeholder="Recipient's name"></label>
+    <label class="f" style="flex:1;min-width:150px"><span>From</span><input id="shFrom" placeholder="Your name"></label>
   </div>
-  <label class="f"><span>Intentie</span><input id="shIntent" placeholder="bijv. rust en herstel"></label>
-  <label class="f"><span>Persoonlijk bericht</span><textarea id="shMsg" placeholder="bijv. Luister dit vanavond voor het slapengaan, met een koptelefoon 💜"></textarea></label>
-  <label class="check" id="shAmbRow"><input type="checkbox" id="shAmb" checked> Geluidslagen meesturen <span class="muted small" id="shAmbList"></span></label>
-  <label class="check" id="shEndRow"><input type="checkbox" id="shEnd" checked> Duur meesturen <span class="muted small" id="shEndName"></span></label>
+  <label class="f"><span>Intention</span><input id="shIntent" placeholder="e.g. rest and recovery"></label>
+  <label class="f"><span>Personal message</span><textarea id="shMsg" placeholder="e.g. Listen to this tonight before bed, with headphones 💜"></textarea></label>
+  <label class="check" id="shAmbRow"><input type="checkbox" id="shAmb" checked> Include sound layers <span class="muted small" id="shAmbList"></span></label>
+  <label class="check" id="shEndRow"><input type="checkbox" id="shEnd" checked> Include duration <span class="muted small" id="shEndName"></span></label>
   <input id="shLink" readonly style="font-size:12px;color:var(--muted);margin:6px 0 14px" aria-label="Link">
-  <div class="row" style="justify-content:flex-end"><button class="btn" id="shClose">Sluiten</button><button class="btn" id="shCopy">Kopieer link</button><button class="btn primary" id="shShare">Delen…</button></div>
-  <p class="small muted" style="margin:14px 0 0">De hele sessie zit in de link. Er wordt niets geüpload, en de ontvanger heeft geen account of app nodig.</p>
+  <div class="row" style="justify-content:flex-end"><button class="btn" id="shClose">Close</button><button class="btn" id="shCopy">Copy link</button><button class="btn primary" id="shShare">Share…</button></div>
+  <p class="small muted" style="margin:14px 0 0">The whole session is in the link. Nothing is uploaded, and the recipient doesn't need an account or an app.</p>
 </dialog>
 
 <!-- Instellingen -->
 <dialog id="setDlg" style="width:min(560px,calc(100vw - 24px))">
-  <h2>Instellingen</h2>
-  <label class="f"><span>Golfvorm voor pure tonen</span>
-    <select id="setWave"><option value="sine">Sinus · zacht en rond</option><option value="triangle">Driehoek · iets helderder</option><option value="square">Blok · scherp</option><option value="sawtooth">Zaagtand · rijk aan boventonen</option></select></label>
-  <label class="f"><span>Overgang tussen stappen (seconden)</span><input type="number" id="setFade" min="0" max="10" step="0.5"></label>
-  <label class="f"><span>Standaard draaggolf voor binaurale en isochrone tonen (Hz)</span><input type="number" id="setCarrier" min="40" max="1000"></label>
-  <label class="f"><span>Doorspelen met vergrendeld scherm</span>
-    <select id="setBg"><option value="auto">Automatisch (aan op telefoon en tablet)</option><option value="on">Altijd aan</option><option value="off">Uit (live geluid met golfvorm-animatie)</option></select></label>
+  <h2>Settings</h2>
+  <label class="f"><span>Waveform for pure tones</span>
+    <select id="setWave"><option value="sine">Sine · soft and round</option><option value="triangle">Triangle · a little brighter</option><option value="square">Square · sharp</option><option value="sawtooth">Sawtooth · rich in overtones</option></select></label>
+  <label class="f"><span>Transition between steps (seconds)</span><input type="number" id="setFade" min="0" max="10" step="0.5"></label>
+  <label class="f"><span>Default carrier for binaural and isochronic tones (Hz)</span><input type="number" id="setCarrier" min="40" max="1000"></label>
+  <label class="f"><span>Keep playing when the screen is locked</span>
+    <select id="setBg"><option value="auto">Automatic (on for phone and tablet)</option><option value="on">Always on</option><option value="off">Off (live sound with waveform animation)</option></select></label>
   <p class="small muted" id="bgStatus" style="margin:-4px 0 12px"></p>
   <div class="panel" style="padding:16px;margin:16px 0">
-    <b>Back-up</b>
-    <p class="small muted" style="margin:4px 0 12px">Je gegevens staan alleen in deze browser. Zet af en toe een back-up in je FreqHeal-map op OneDrive.</p>
-    <div class="row"><button class="btn" id="exportBtn">⬇ Exporteren</button><label class="btn">⬆ Importeren<input type="file" id="importFile" accept="application/json" hidden></label></div>
+    <b>Backup</b>
+    <p class="small muted" style="margin:4px 0 12px">Your data is stored only in this browser. Now and then, save a backup to your FreqHeal folder on OneDrive.</p>
+    <div class="row"><button class="btn" id="exportBtn">⬇ Export</button><label class="btn">⬆ Import<input type="file" id="importFile" accept="application/json" hidden></label></div>
   </div>
-  <div class="row" style="justify-content:flex-end"><button class="btn primary" id="setClose">Klaar</button></div>
+  <div class="row" style="justify-content:flex-end"><button class="btn primary" id="setClose">Done</button></div>
 </dialog>
 
 <div id="toast"></div>
@@ -479,7 +480,7 @@ const clamp = (v, a, b) => Math.min(b, Math.max(a, v));
 const fmt = s => { if (!isFinite(s)) return '∞'; s = Math.max(0, Math.round(s)); const h = Math.floor(s / 3600), m = Math.floor(s % 3600 / 60), x = s % 60;
   return (h ? h + ':' + String(m).padStart(2, '0') : m) + ':' + String(x).padStart(2, '0'); };
 const fmtMin = s => Math.round(s / 60) + ' min';
-const fmtHz = hz => (+hz).toLocaleString('nl-NL', { maximumFractionDigits: 2 });
+const fmtHz = hz => (+hz).toLocaleString('en-GB', { maximumFractionDigits: 2 });
 const hexA = (hex, a) => { const n = parseInt(hex.slice(1), 16); return `rgba(${n >> 16 & 255},${n >> 8 & 255},${n & 255},${a})`; };
 const dayKey = d => { d = new Date(d); return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0'); };
 const REDUCED = matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -492,65 +493,67 @@ let toastT; function toast(msg){ const t = $('#toast'); t.textContent = msg; t.c
 
 /* ============ Categorieën & programma's ============ */
 const CATS = {
-  'Slapen':     { icon:'🌙', g:['#5b4bdb','#1a1650'], tag:'Wegzakken en doorslapen' },
-  'Ontspannen': { icon:'🌊', g:['#19b6ad','#1d3f8f'], tag:'Stress laten zakken' },
-  'Focus':      { icon:'🎯', g:['#f5a524','#c2410c'], tag:'Scherp en geconcentreerd' },
-  'Meditatie':  { icon:'🧘', g:['#a560f7','#47168f'], tag:'Stil worden van binnen' },
-  'Energie':    { icon:'⚡', g:['#ff4d6d','#f98b16'], tag:'Opladen en wakker worden' },
-  'Aarding':    { icon:'🌍', g:['#2fbf6b','#12482c'], tag:'Terug naar de aarde' },
-  'Chakra':     { icon:'🌈', g:['#ec4899','#5b5cf0'], tag:'Energiecentra in balans' },
-  'Solfeggio':  { icon:'✨', g:['#f472b6','#8a2be2'], tag:'Eeuwenoude heilige tonen' },
-  'Geleide ontspanning': { icon:'🎧', g:['#e08ab8','#3a2a6b'], tag:'Zachte stem, van oor tot oor' },
-  'Eigen':      { icon:'🛠️', g:['#6b7a99','#222a3d'], tag:'Jouw eigen creaties' },
+  'Sleep':      { icon:'🌙', g:['#5b4bdb','#1a1650'], tag:'Drift off and stay asleep' },
+  'Relax':      { icon:'🌊', g:['#19b6ad','#1d3f8f'], tag:'Let stress melt away' },
+  'Focus':      { icon:'🎯', g:['#f5a524','#c2410c'], tag:'Sharp and concentrated' },
+  'Meditation': { icon:'🧘', g:['#a560f7','#47168f'], tag:'Become still inside' },
+  'Energy':     { icon:'⚡', g:['#ff4d6d','#f98b16'], tag:'Recharge and wake up' },
+  'Grounding':  { icon:'🌍', g:['#2fbf6b','#12482c'], tag:'Back to the earth' },
+  'Chakra':     { icon:'🌈', g:['#ec4899','#5b5cf0'], tag:'Energy centers in balance' },
+  'Solfeggio':  { icon:'✨', g:['#f472b6','#8a2be2'], tag:'Ancient sacred tones' },
+  'Guided Relaxation': { icon:'🎧', g:['#e08ab8','#3a2a6b'], tag:'A soft voice, from ear to ear' },
+  'Custom':     { icon:'🛠️', g:['#6b7a99','#222a3d'], tag:'Your own creations' },
 };
-const cat = name => CATS[name] || CATS.Eigen;
+// oude (Nederlandse) categorienamen in opgeslagen gegevens en gedeelde links
+const CAT_EN = { Slapen:'Sleep', Ontspannen:'Relax', Meditatie:'Meditation', Energie:'Energy', Aarding:'Grounding', 'Geleide ontspanning':'Guided Relaxation', Eigen:'Custom' };
+const cat = name => CATS[name] || CATS.Custom;
 const S = (hz, min, mode = 'auto', label = '', carrier = null) => ({ hz, sec: Math.round(min * 60), mode, label, carrier });
 const BUILTIN = [
-  { id:'b-sleep', name:'Inslapen', cat:'Slapen', breath:'478', desc:'Je hersengolven zakken langzaam van theta naar diepe delta. Zet het volume laag en laat je meevoeren.',
-    steps:[S(6,5,'binaural','Theta'),S(4,5,'binaural','Theta/delta'),S(2.5,10,'binaural','Delta'),S(1.5,10,'binaural','Diepe delta')] },
-  { id:'b-deepsleep', name:'Diepe nachtrust', cat:'Slapen', desc:'45 minuten delta op een warme, lage draaggolf, voor een diepe en ongestoorde slaap.',
-    steps:[S(3,10,'binaural','Delta',150),S(2,15,'binaural','Delta',150),S(1,20,'binaural','Diepe delta',150)] },
-  { id:'b-nap', name:'Powernap', cat:'Slapen', desc:'20 minuten wegzakken in theta, met aan het eind een zachte terugkeer naar alfa en bèta.',
-    steps:[S(8,3,'binaural','Inloop'),S(5,12,'binaural','Theta'),S(10,3,'binaural','Ontwaken'),S(14,2,'binaural','Fris')] },
-  { id:'b-relax', name:'Diepe ontspanning', cat:'Ontspannen', breath:'calm', desc:'Binaurale beats die geleidelijk zakken van alfa via theta. Ideaal na een drukke dag.',
-    steps:[S(10,5,'binaural','Alfa'),S(8,5,'binaural','Alfa/theta'),S(6,8,'binaural','Theta'),S(4,7,'binaural','Theta/delta')] },
-  { id:'b-stress', name:'Stress-reset', cat:'Ontspannen', breath:'box', desc:'Tien minuten om terug te komen in je lijf, met box-ademhaling en alfagolven.',
-    steps:[S(12,2,'binaural','Landen'),S(10,4,'binaural','Alfa'),S(7.83,4,'binaural','Schumann')] },
-  { id:'b-heart', name:'Hartcoherentie', cat:'Ontspannen', breath:'coherent', desc:'639 Hz (verbinding) gecombineerd met een ademritme van 5 in, 5 uit, voor een rustig hartritme.',
-    steps:[S(639,10,'tone','Hart')] },
-  { id:'b-focus', name:'Focus', cat:'Focus', desc:'Bèta om je te concentreren, met een afsluiting op 40 Hz gamma (isochroon).',
-    steps:[S(14,15,'binaural','Bèta'),S(40,5,'isochronic','Gamma')] },
-  { id:'b-deepwork', name:'Diep werk', cat:'Focus', desc:'45 minuten ononderbroken concentratie met een korte, rustige afbouw aan het eind.',
-    steps:[S(12,5,'binaural','Opstarten'),S(15,20,'binaural','Bèta'),S(16,15,'binaural','Bèta'),S(10,5,'binaural','Afbouw')] },
-  { id:'b-study', name:'Studeren', cat:'Focus', desc:'Ontspannen alertheid waarin je makkelijk nieuwe dingen opneemt.',
-    steps:[S(10,5,'binaural','Alfa'),S(12,10,'binaural','Alfa/bèta'),S(14,10,'binaural','Bèta')] },
-  { id:'b-meditate', name:'Meditatie', cat:'Meditatie', breath:'calm', desc:'Stabiele theta voor een diepe meditatie.', steps:[S(7.5,3,'binaural','Inloop'),S(6,17,'binaural','Theta')] },
-  { id:'b-flow', name:'Creatieve flow', cat:'Meditatie', desc:'Op de grens van alfa en theta, waar ideeën vrij beginnen te stromen.',
-    steps:[S(9,4,'binaural','Alfa'),S(7.5,10,'binaural','Alfa/theta'),S(8,6,'binaural','Flow')] },
-  { id:'b-trance', name:'Diepe trance', cat:'Meditatie', desc:'Diep in theta, voor gevorderde mediteerders en reizen naar binnen.',
-    steps:[S(6,5,'binaural','Theta'),S(5,10,'binaural','Diepe theta'),S(4.5,15,'binaural','Trance')] },
-  { id:'b-morning', name:'Ochtendboost', cat:'Energie', breath:'box', desc:'Van alfa naar bèta: zo start je je dag helder en energiek.',
-    steps:[S(10,3,'binaural','Wakker worden'),S(14,4,'binaural','Bèta'),S(18,4,'isochronic','Hoog bèta'),S(20,4,'isochronic','Energie')] },
-  { id:'b-gamma', name:'Gamma-helderheid', cat:'Energie', desc:'40 Hz isochrone pulsen voor een helder en wakker gevoel.', steps:[S(40,10,'isochronic','Gamma')] },
-  { id:'b-schumann', name:'Schumann-resonantie', cat:'Aarding', desc:'De "hartslag" van de aarde: 7,83 Hz als binaurale beat op de Om-toon (136,1 Hz).', steps:[S(7.83,20,'binaural','Schumann',136.1)] },
-  { id:'b-432', name:'432 Hz Aarding', cat:'Aarding', desc:'Een warme, rustige toon op 432 Hz.', steps:[S(432,10,'tone')] },
-  { id:'b-planets', name:'Kosmische octaven', cat:'Aarding', desc:'Planetaire tonen volgens Hans Cousto: de Zon, de Aarde (Om) en de Maan.',
-    steps:[S(126.22,5,'tone','Zon'),S(136.10,5,'tone','Aarde / Om'),S(210.42,5,'tone','Maan')] },
-  { id:'b-chakra', name:'Chakra-balans', cat:'Chakra', desc:'Van het wortelchakra naar het kruinchakra, elk met de bijbehorende solfeggio-toon.',
-    steps:[S(396,3,'tone','Wortel'),S(417,3,'tone','Sacraal'),S(528,3,'tone','Zonnevlecht'),S(639,3,'tone','Hart'),S(741,3,'tone','Keel'),S(852,3,'tone','Derde oog'),S(963,3,'tone','Kruin')] },
-  { id:'b-heartchakra', name:'Hartchakra openen', cat:'Chakra', breath:'coherent', desc:'639 Hz met een zachte alfabeat op dezelfde draaggolf.',
-    steps:[S(639,6,'tone','Hart'),S(10,6,'binaural','Alfa op 639',639),S(639,6,'tone','Hart')] },
-  { id:'b-solfeggio', name:'Solfeggio-reis', cat:'Solfeggio', desc:'Alle negen solfeggio-frequenties na elkaar, van laag naar hoog.',
-    steps:[S(174,3,'tone','Fundament'),S(285,3,'tone','Weefsel'),S(396,3,'tone','Loslaten'),S(417,3,'tone','Verandering'),S(528,3,'tone','Harmonie'),S(639,3,'tone','Verbinding'),S(741,3,'tone','Expressie'),S(852,3,'tone','Intuïtie'),S(963,3,'tone','Eenheid')] },
-  { id:'b-528', name:'528 Hz Harmonie', cat:'Solfeggio', desc:'Eén lange sessie op 528 Hz, ook wel de "liefdesfrequentie" genoemd.', steps:[S(528,15,'tone','Harmonie')] },
-  { id:'b-396', name:'396 Hz Loslaten', cat:'Solfeggio', desc:'Traditioneel gekoppeld aan het loslaten van angst en schuld.', steps:[S(396,12,'tone','Loslaten')] },
-  { id:'b-asmr-sleep', name:'Whispered Sleep', cat:'Geleide ontspanning', voice:'sleep', desc:'Een zachte vrouwenstem praat je van oor tot oor in slaap (Engels), op een binaurale beat van theta naar delta. Koptelefoon op.',
+  { id:'b-sleep', name:'Fall Asleep', cat:'Sleep', breath:'478', desc:'Your brainwaves slowly sink from theta into deep delta. Keep the volume low and let yourself drift.',
+    steps:[S(6,5,'binaural','Theta'),S(4,5,'binaural','Theta/delta'),S(2.5,10,'binaural','Delta'),S(1.5,10,'binaural','Deep delta')] },
+  { id:'b-deepsleep', name:'Deep Night\'s Rest', cat:'Sleep', desc:'45 minutes of delta on a warm, low carrier, for deep and undisturbed sleep.',
+    steps:[S(3,10,'binaural','Delta',150),S(2,15,'binaural','Delta',150),S(1,20,'binaural','Deep delta',150)] },
+  { id:'b-nap', name:'Power Nap', cat:'Sleep', desc:'20 minutes of sinking into theta, with a gentle return to alpha and beta at the end.',
+    steps:[S(8,3,'binaural','Settling in'),S(5,12,'binaural','Theta'),S(10,3,'binaural','Waking up'),S(14,2,'binaural','Refreshed')] },
+  { id:'b-relax', name:'Deep Relaxation', cat:'Relax', breath:'calm', desc:'Binaural beats that gradually sink from alpha through theta. Ideal after a busy day.',
+    steps:[S(10,5,'binaural','Alpha'),S(8,5,'binaural','Alpha/theta'),S(6,8,'binaural','Theta'),S(4,7,'binaural','Theta/delta')] },
+  { id:'b-stress', name:'Stress Reset', cat:'Relax', breath:'box', desc:'Ten minutes to come back into your body, with box breathing and alpha waves.',
+    steps:[S(12,2,'binaural','Landing'),S(10,4,'binaural','Alpha'),S(7.83,4,'binaural','Schumann')] },
+  { id:'b-heart', name:'Heart Coherence', cat:'Relax', breath:'coherent', desc:'639 Hz (connection) combined with a breathing rhythm of 5 in, 5 out, for a calm heart rhythm.',
+    steps:[S(639,10,'tone','Heart')] },
+  { id:'b-focus', name:'Focus', cat:'Focus', desc:'Beta to help you concentrate, finishing with 40 Hz gamma (isochronic).',
+    steps:[S(14,15,'binaural','Beta'),S(40,5,'isochronic','Gamma')] },
+  { id:'b-deepwork', name:'Deep Work', cat:'Focus', desc:'45 minutes of uninterrupted concentration with a short, calm wind-down at the end.',
+    steps:[S(12,5,'binaural','Warming up'),S(15,20,'binaural','Beta'),S(16,15,'binaural','Beta'),S(10,5,'binaural','Wind-down')] },
+  { id:'b-study', name:'Study', cat:'Focus', desc:'Relaxed alertness in which new things are easy to take in.',
+    steps:[S(10,5,'binaural','Alpha'),S(12,10,'binaural','Alpha/beta'),S(14,10,'binaural','Beta')] },
+  { id:'b-meditate', name:'Meditation', cat:'Meditation', breath:'calm', desc:'Steady theta for a deep meditation.', steps:[S(7.5,3,'binaural','Settling in'),S(6,17,'binaural','Theta')] },
+  { id:'b-flow', name:'Creative Flow', cat:'Meditation', desc:'On the border of alpha and theta, where ideas start to flow freely.',
+    steps:[S(9,4,'binaural','Alpha'),S(7.5,10,'binaural','Alpha/theta'),S(8,6,'binaural','Flow')] },
+  { id:'b-trance', name:'Deep Trance', cat:'Meditation', desc:'Deep into theta, for experienced meditators and inner journeys.',
+    steps:[S(6,5,'binaural','Theta'),S(5,10,'binaural','Deep theta'),S(4.5,15,'binaural','Trance')] },
+  { id:'b-morning', name:'Morning Boost', cat:'Energy', breath:'box', desc:'From alpha to beta: start your day clear and energized.',
+    steps:[S(10,3,'binaural','Waking up'),S(14,4,'binaural','Beta'),S(18,4,'isochronic','High beta'),S(20,4,'isochronic','Energy')] },
+  { id:'b-gamma', name:'Gamma Clarity', cat:'Energy', desc:'40 Hz isochronic pulses for a clear, awake feeling.', steps:[S(40,10,'isochronic','Gamma')] },
+  { id:'b-schumann', name:'Schumann Resonance', cat:'Grounding', desc:'The "heartbeat" of the earth: 7.83 Hz as a binaural beat on the Om tone (136.1 Hz).', steps:[S(7.83,20,'binaural','Schumann',136.1)] },
+  { id:'b-432', name:'432 Hz Grounding', cat:'Grounding', desc:'A warm, calm tone at 432 Hz.', steps:[S(432,10,'tone')] },
+  { id:'b-planets', name:'Cosmic Octaves', cat:'Grounding', desc:'Planetary tones after Hans Cousto: the Sun, the Earth (Om) and the Moon.',
+    steps:[S(126.22,5,'tone','Sun'),S(136.10,5,'tone','Earth / Om'),S(210.42,5,'tone','Moon')] },
+  { id:'b-chakra', name:'Chakra Balance', cat:'Chakra', desc:'From the root chakra to the crown chakra, each with its matching solfeggio tone.',
+    steps:[S(396,3,'tone','Root'),S(417,3,'tone','Sacral'),S(528,3,'tone','Solar plexus'),S(639,3,'tone','Heart'),S(741,3,'tone','Throat'),S(852,3,'tone','Third eye'),S(963,3,'tone','Crown')] },
+  { id:'b-heartchakra', name:'Open the Heart Chakra', cat:'Chakra', breath:'coherent', desc:'639 Hz with a soft alpha beat on the same carrier.',
+    steps:[S(639,6,'tone','Heart'),S(10,6,'binaural','Alpha on 639',639),S(639,6,'tone','Heart')] },
+  { id:'b-solfeggio', name:'Solfeggio Journey', cat:'Solfeggio', desc:'All nine solfeggio frequencies in a row, from low to high.',
+    steps:[S(174,3,'tone','Foundation'),S(285,3,'tone','Tissue'),S(396,3,'tone','Letting go'),S(417,3,'tone','Change'),S(528,3,'tone','Harmony'),S(639,3,'tone','Connection'),S(741,3,'tone','Expression'),S(852,3,'tone','Intuition'),S(963,3,'tone','Oneness')] },
+  { id:'b-528', name:'528 Hz Harmony', cat:'Solfeggio', desc:'One long session at 528 Hz, also known as the "love frequency".', steps:[S(528,15,'tone','Harmony')] },
+  { id:'b-396', name:'396 Hz Letting Go', cat:'Solfeggio', desc:'Traditionally linked to letting go of fear and guilt.', steps:[S(396,12,'tone','Letting go')] },
+  { id:'b-asmr-sleep', name:'Whispered Sleep', cat:'Guided Relaxation', voice:'sleep', desc:'A soft female voice talks you to sleep from ear to ear, over a binaural beat that moves from theta to delta. Wear headphones.',
     steps:[S(6,5,'binaural','Theta'),S(4,5,'binaural','Theta/delta'),S(2,15,'binaural','Delta')] },
-  { id:'b-asmr-body', name:'Body Scan', cat:'Geleide ontspanning', voice:'body', desc:'Rustige body scan met een zachte stem (Engels): van je kruin tot je tenen ontspant alles, op alfa die langzaam naar theta zakt. Koptelefoon op.',
-    steps:[S(10,4,'binaural','Alfa'),S(8,6,'binaural','Alfa/theta'),S(6,5,'binaural','Theta')] },
-  { id:'b-asmr-breathe', name:'Breathe With Me', cat:'Geleide ontspanning', voice:'breathe', desc:'Rustig ademen op het ritme van een zachte stem (Engels): 5 tellen in, 5 tellen uit, op een alfabeat. Koptelefoon op.',
-    steps:[S(10,10,'binaural','Alfa')] },
-  { id:'b-963', name:'963 Hz Kruin', cat:'Solfeggio', desc:'De hoogste solfeggio-toon, gekoppeld aan eenheid en verbinding met het grotere geheel.', steps:[S(963,12,'tone','Eenheid')] },
+  { id:'b-asmr-body', name:'Body Scan', cat:'Guided Relaxation', voice:'body', desc:'A calm body scan with a soft voice: everything relaxes from the top of your head to your toes, on alpha slowly sinking to theta. Wear headphones.',
+    steps:[S(10,4,'binaural','Alpha'),S(8,6,'binaural','Alpha/theta'),S(6,5,'binaural','Theta')] },
+  { id:'b-asmr-breathe', name:'Breathe With Me', cat:'Guided Relaxation', voice:'breathe', desc:'Breathe calmly to the rhythm of a soft voice: 5 counts in, 5 counts out, on an alpha beat. Wear headphones.',
+    steps:[S(10,10,'binaural','Alpha')] },
+  { id:'b-963', name:'963 Hz Crown', cat:'Solfeggio', desc:'The highest solfeggio tone, linked to oneness and connection with the greater whole.', steps:[S(963,12,'tone','Oneness')] },
 ];
 
 /* ============ Opslag ============ */
@@ -563,9 +566,10 @@ function load(){
   ['programs','people','sessions','favs'].forEach(k => d[k] = Array.isArray(d[k]) ? d[k] : []);
   d.ambient = d.ambient && typeof d.ambient === 'object' ? d.ambient : {};
   d.settings = Object.assign({}, DEF_SETTINGS, d.settings || {});
+  [...d.programs, ...d.sessions].forEach(x => { if (x && Object.prototype.hasOwnProperty.call(CAT_EN, x.cat)) x.cat = CAT_EN[x.cat]; });
   db = d;
 }
-function save(){ try { localStorage.setItem(KEY, JSON.stringify(db)); } catch (e) { toast('Opslaan mislukt: ' + e.message); } }
+function save(){ try { localStorage.setItem(KEY, JSON.stringify(db)); } catch (e) { toast('Saving failed: ' + e.message); } }
 load();
 
 const allPrograms = () => [...BUILTIN, ...db.programs];
@@ -573,18 +577,30 @@ let sharedProg = null, shared = null;
 const getProgram = id => id === 'studio' ? studioProgram() : id === 'shared' ? sharedProg : allPrograms().find(p => p.id === id);
 const totalSec = p => p.steps.reduce((a, s) => a + s.sec, 0);
 const resolveMode = s => s.mode === 'auto' ? (s.hz < 20 ? 'binaural' : 'tone') : s.mode;
-const MODE_LABEL = { tone:'Pure toon', binaural:'Binaurale beat', isochronic:'Isochrone pulsen' };
+const MODE_LABEL = { tone:'Pure tone', binaural:'Binaural beat', isochronic:'Isochronic pulses' };
 /* ============ Muziek (echte opnames, onder de frequentie gemixt) ============ */
 // Kevin MacLeod (incompetech.com), Creative Commons: By Attribution 4.0. Ingekort en opnieuw gecodeerd voor FreqHeal.
 // root/key = grondtoon en toonsoort van de opname. De muziek wordt hoger of lager afgespeeld zodat de frequentie
 // van het programma precies op een zuivere toon van het stuk valt; de frequentie zelf verandert nooit.
 const TRACKS = [
-  { id:'peace', root:146.83, key:'maj',   t:'Peace of Mind',             i:'🌙', dur:1154, file:'music/peace.m4a',   s:'Piano boven een zachte grondtoon. Heel rustig, fijn om bij in slaap te vallen' },
-  { id:'deep', root:130.81, key:'min',    t:'Deep Relaxation',           i:'💤', dur:1141, file:'music/deep.m4a',    s:'Harp, piano en elektrische piano op een warme, lage baslijn' },
-  { id:'winds', root:130.81, key:'maj',   t:'Ancient Winds',             i:'🍃', dur:1197, file:'music/winds.m4a',   s:'Harp en strijkers in een ruim, zwevend klankbeeld' },
-  { id:'river', root:196, key:'maj',   t:'River Flute',               i:'🏞️', dur:1158, file:'music/river.m4a',   s:'Een vertraagde fluit boven een kabbelende rivier' },
-  { id:'wood', root:138.59, key:'maj',    t:'Wood and Metal and Water',  i:'🎐', dur:1187, file:'music/wood.m4a',    s:'Strijkers, klokjes, piano en windgong: langzaam en organisch' },
-  { id:'organic', root:138.59, key:'maj', t:'Organic Meditations Three', i:'🎹', dur:967,  file:'music/organic.m4a', s:'Piano en strijkers, zacht en meditatief' },
+  { id:'peace', root:146.83, key:'maj',   t:'Peace of Mind',             i:'🌙', dur:1154, file:'music/peace.m4a',   s:'Piano over a soft drone. Very calm, lovely to fall asleep to' },
+  { id:'deep', root:130.81, key:'min',    t:'Deep Relaxation',           i:'💤', dur:1141, file:'music/deep.m4a',    s:'Harp, piano and electric piano on a warm, low bass line' },
+  { id:'winds', root:130.81, key:'maj',   t:'Ancient Winds',             i:'🍃', dur:1197, file:'music/winds.m4a',   s:'Harp and strings in a spacious, floating soundscape' },
+  { id:'river', root:196, key:'maj',   t:'River Flute',               i:'🏞️', dur:1158, file:'music/river.m4a',   s:'A slowed-down flute over a babbling river' },
+  { id:'wood', root:138.59, key:'maj',    t:'Wood and Metal and Water',  i:'🎐', dur:1187, file:'music/wood.m4a',    s:'Strings, bells, piano and wind chimes: slow and organic' },
+  { id:'organic', root:138.59, key:'maj', t:'Organic Meditations Three', i:'🎹', dur:967,  file:'music/organic.m4a', s:'Piano and strings, soft and meditative' },
+  { id:'elf', root:220.04, key:'min',       t:'Elf Meditation',            i:'🌌', dur:1200, file:'music/elf.m4a',       s:'Harp and soft synths, slow and dreamy' },
+  { id:'garden', root:130.85, key:'maj',    t:'Garden Music',              i:'🌷', dur:1200, file:'music/garden.m4a',    s:'Gentle synths and piano that keep slowly changing' },
+  { id:'ethereal', root:146.38, key:'maj',  t:'Ethereal Relaxation',       i:'🪷', dur:1200, file:'music/ethereal.m4a',  s:'Tongue drum and strings, made for meditation' },
+  { id:'zen', root:219.82, key:'maj',       t:'That Zen Moment',           i:'🎋', dur:601,  file:'music/zen.m4a',       s:'A metal tongue drum and strings: pure zen' },
+  { id:'healing', root:207.68, key:'maj',   t:'Healing',                   i:'🌿', dur:514,  file:'music/healing.m4a',   s:'Mostly pentatonic flute, guitar and strings' },
+  { id:'piano', root:195.7, key:'maj',      t:'Relaxing Piano Music',      i:'🎼', dur:1200, file:'music/piano.m4a',     s:'Calm piano over soft synth pads' },
+  { id:'drone', root:146.76, key:'maj',     t:'Drone in D',                i:'🌫️', dur:1200, file:'music/drone.m4a',     s:'A piano improvisation over one long, steady drone' },
+  { id:'tranquility', root:220.9, key:'maj', t:'Tranquility Base',         i:'🪐', dur:1099, file:'music/tranquility.m4a', s:'A deep, meditative drone with soft bells' },
+  { id:'manatees', root:147.01, key:'maj',  t:'Music for Manatees',        i:'🐋', dur:1053, file:'music/manatees.m4a',  s:'Slow, consonant piano and strings with the odd high note' },
+  { id:'fluid', root:184.4, key:'maj',      t:'Fluidscape',                i:'💧', dur:1199, file:'music/fluid.m4a',     s:'Flowing synths, flute and harp. No surprises' },
+  { id:'almostf', root:178.94, key:'maj',   t:'Almost in F',               i:'🕯️', dur:1199, file:'music/almostf.m4a',   s:'Very slow, trance-like piano over a deep bass' },
+  { id:'concentration', root:130.86, key:'maj', t:'Concentration',         i:'☁️', dur:1198, file:'music/concentration.m4a', s:'Floating synths and electric piano, good for focus' },
 ];
 // Zachte stem (geleide ontspanning): gegenereerd met Kokoro TTS (open source, Apache 2.0, stem 'af_nicole'), daarna ear-to-ear gemaakt voor FreqHeal.
 const VOICES = { sleep:{ file:'music/asmr-sleep.m4a' }, body:{ file:'music/asmr-body.m4a' }, breathe:{ file:'music/asmr-breathe.m4a' } };
@@ -637,22 +653,22 @@ function buildVoice(ctx, dest, step, t){
 
 /* ============ Audio: geluidslagen (procedureel) ============ */
 const AMB = {
-  rain:  { n:'Regen',        i:'🌧️', k:.9 },
-  ocean: { n:'Oceaan',       i:'🌊', k:1.1 },
+  rain:  { n:'Rain',        i:'🌧️', k:.9 },
+  ocean: { n:'Ocean',       i:'🌊', k:1.1 },
   wind:  { n:'Wind',         i:'🍃', k:1.2 },
-  fire:  { n:'Kampvuur',     i:'🔥', k:.9 },
-  bowl:  { n:'Klankschaal',  i:'🔔', k:.5 },
-  brown: { n:'Bruine ruis',  i:'🟤', k:1.0 },
-  pink:  { n:'Roze ruis',    i:'🌸', k:.55 },
-  white: { n:'Witte ruis',   i:'⚪', k:.25 },
+  fire:  { n:'Campfire',     i:'🔥', k:.9 },
+  bowl:  { n:'Singing bowl',  i:'🔔', k:.5 },
+  brown: { n:'Brown noise',  i:'🟤', k:1.0 },
+  pink:  { n:'Pink noise',    i:'🌸', k:.55 },
+  white: { n:'White noise',   i:'⚪', k:.25 },
 };
 const SCAPES = [
-  { n:'Stilte', m:{} },
-  { n:'🌧️ Regenachtige nacht', m:{ rain:.65, brown:.25 } },
-  { n:'🏖️ Aan zee', m:{ ocean:.7, wind:.2 } },
-  { n:'🔥 Haardvuur', m:{ fire:.6, rain:.25 } },
-  { n:'🛕 Tempel', m:{ bowl:.5, wind:.15 } },
-  { n:'🎧 Diepe focus', m:{ brown:.55 } },
+  { n:'Silence', m:{} },
+  { n:'🌧️ Rainy night', m:{ rain:.65, brown:.25 } },
+  { n:'🏖️ By the sea', m:{ ocean:.7, wind:.2 } },
+  { n:'🔥 Fireside', m:{ fire:.6, rain:.25 } },
+  { n:'🛕 Temple', m:{ bowl:.5, wind:.15 } },
+  { n:'🎧 Deep focus', m:{ brown:.55 } },
 ];
 const bufCache = {};
 const BOWL_PARTS = [[1,1,7],[2.76,.5,4.5],[5.4,.28,2.6],[8.93,.14,1.6]], BOWL_PERIOD = 13; // klankschaal: boventonen [verhouding, sterkte, uitklinktijd]
@@ -763,13 +779,13 @@ const engine = {
 
 /* ============ Ademhaling ============ */
 const BREATH = {
-  off:      { n:'Geen ademgids', s:'Alleen een rustige pulsering' },
-  calm:     { n:'Rustig 4-6', s:'4 tellen in, 6 uit: kalmerend', p:[['in',4],['out',6]] },
-  coherent: { n:'Hartcoherentie 5-5', s:'6 ademhalingen per minuut', p:[['in',5],['out',5]] },
-  box:      { n:'Box 4-4-4-4', s:'In, vast, uit, vast: helder en gecentreerd', p:[['in',4],['hold',4],['out',4],['rest',4]] },
-  '478':    { n:'4-7-8 slaap', s:'In 4, vasthouden 7, uit 8', p:[['in',4],['hold',7],['out',8]] },
+  off:      { n:'No breathing guide', s:'Just a calm pulse' },
+  calm:     { n:'Calm 4-6', s:'4 counts in, 6 out: calming', p:[['in',4],['out',6]] },
+  coherent: { n:'Heart coherence 5-5', s:'6 breaths per minute', p:[['in',5],['out',5]] },
+  box:      { n:'Box 4-4-4-4', s:'In, hold, out, hold: clear and centered', p:[['in',4],['hold',4],['out',4],['rest',4]] },
+  '478':    { n:'4-7-8 sleep', s:'In 4, hold 7, out 8', p:[['in',4],['hold',7],['out',8]] },
 };
-const PHASE = { in:'Adem in', hold:'Vasthouden', out:'Adem uit', rest:'Rust' };
+const PHASE = { in:'Breathe in', hold:'Hold', out:'Breathe out', rest:'Rest' };
 let breathT0 = performance.now();
 function breathState(){
   const b = BREATH[db.settings.breath] || BREATH.off, t = (performance.now() - breathT0) / 1000;
@@ -780,7 +796,7 @@ function breathState(){
       return { scale, label: PHASE[ph] + ' · ' + Math.ceil(d - x) }; } x -= d; }
   return { scale: 0, label: '' };
 }
-const END = { once:'Eén keer', loop:'Herhalen', '15':'15 min', '30':'30 min', '60':'60 min', '90':'90 min' };
+const END = { once:'Once', loop:'Repeat', '15':'15 min', '30':'30 min', '60':'60 min', '90':'90 min' };
 
 /* ============ Achtergrondmodus (audiobestand via service worker) ============ */
 const IS_MOBILE = /iPhone|iPad|iPod|Android/i.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
@@ -803,8 +819,8 @@ const bg = {
   el(){
     if (this.audio) return this.audio;
     const a = this.audio = new Audio(); a.preload = 'auto'; a.setAttribute('playsinline', ''); a.setAttribute('webkit-playsinline', '');
-    a.addEventListener('pause', () => { if (Date.now() < this.ignoreUntil || !pl.stream || !pl.playing || pl.preparing || a.ended) return; if (!pl.paused){ pl.paused = true; music.pause(); voice.pause(); refreshAll(); } });
-    a.addEventListener('play', () => { if (Date.now() < this.ignoreUntil || !pl.stream || !pl.playing) return; if (pl.paused){ pl.paused = false; music.resume(); voice.resume(); refreshAll(); } });
+    a.addEventListener('pause', () => { if (Date.now() < this.ignoreUntil || !pl.stream || !pl.playing || pl.preparing || a.ended) return; if (!pl.paused){ pl.paused = true; music.pause(); voice.pause(); if (navigator.mediaSession) navigator.mediaSession.playbackState = 'paused'; refreshAll(); } });
+    a.addEventListener('play', () => { if (Date.now() < this.ignoreUntil || !pl.stream || !pl.playing) return; if (pl.paused){ pl.paused = false; music.resume(); voice.resume(); if (navigator.mediaSession) navigator.mediaSession.playbackState = 'playing'; refreshAll(); } });
     a.addEventListener('ended', () => { if (pl.stream && pl.playing && !pl.preparing) finish(true); });
     return a;
   },
@@ -857,7 +873,8 @@ const music = { // gewoon audio-element: speelt ook door met vergrendeld scherm,
   },
   setLevel(){ if (this.el && !this.fadeT) this.el.volume = this.level(); },
   pause(){ if (this.el && this.el.src) this.el.pause(); },
-  resume(){ if (this.el && this.el.src && this.el.paused && !this.el.ended){ const p = this.el.play(); if (p) p.catch(() => {}); } },
+  resume(){ if (this.el && this.el.src && this.el.paused && !this.el.ended && !this.fadeT){ this.tryT = Date.now(); const p = this.el.play(); if (p) p.catch(() => {}); } },
+  keep(){ if (this.el && this.el.src && this.el.paused && !this.el.ended && !this.fadeT && Date.now() - (this.tryT || 0) > 1500) this.resume(); }, // vangnet: hervatten dat mislukte (bv. via vergrendelscherm)
   stop(f = 1){
     const a = this.el; if (!a || !a.src) return; clearInterval(this.fadeT);
     const v0 = a.volume, t0 = performance.now(), end = () => { clearInterval(this.fadeT); this.fadeT = null; a.pause(); a.removeAttribute('src'); a.load(); };
@@ -879,7 +896,12 @@ const voice = { // stem: speelt één keer vanaf het begin van de sessie
     if (a.src !== url) a.src = url; else a.currentTime = 0;
     a.volume = this.level(); const p = a.play(); if (p) p.catch(e => console.warn('stem', e));
   },
-  setLevel: music.setLevel, pause: music.pause, resume: music.resume, stop: music.stop,
+  sync(t){ // de stem volgt de sessietijd: elk tekstdeel hoort bij zijn stap, ook na ⏮/⏭
+    const a = this.el; if (!a || !a.src || this.fadeT || a.seeking || a.readyState < 1 || !isFinite(a.duration)) return;
+    if (t >= a.duration - .3){ if (!a.ended) a.currentTime = a.duration; return; }
+    if (Math.abs(a.currentTime - t) > 2.5){ a.currentTime = t; this.resume(); }
+  },
+  setLevel: music.setLevel, pause: music.pause, resume: music.resume, keep: music.keep, stop: music.stop,
 };
 let rebuildT = null;
 function streamRebuild(){ // mixer of duur aangepast tijdens het afspelen: bestand opnieuw opbouwen en verder op dezelfde plek
@@ -941,14 +963,14 @@ async function startSession(){
   clearInterval(pl.timer); pl.timer = setInterval(tick, 250);
   requestWakeLock();
   if (useStream){
-    refreshAll(); $('#stStep').textContent = 'Sessie wordt voorbereid…';
+    refreshAll(); $('#stStep').textContent = 'Preparing session…';
     try {
       const r = await bg.prepare(pl.program);
       if (!pl.playing) return; // tussentijds gestopt
       pl.total = r.total; await bg.load(r.url, 0, true); pl.preparing = false;
     } catch (e){
       console.warn(e); bg.stop(); if (!pl.playing) return;
-      pl.preparing = false; pl.stream = false; toast('Achtergrondmodus lukte niet, ik speel gewoon af');
+      pl.preparing = false; pl.stream = false; toast('Background mode didn\'t work, playing normally instead');
     }
   }
   if (!pl.stream){
@@ -983,6 +1005,7 @@ function togglePlay(){
 }
 function tick(){
   if (!pl.playing || pl.preparing) return;
+  if (!pl.paused){ music.keep(); voice.keep(); if (!pl.preparing && pl.loops === 0) voice.sync(playedSeconds()); }
   if (pl.stream){
     const prev = pl.idx; syncStream();
     if (pl.idx !== prev){ updateStageStatic(); renderSheet(); }
@@ -1012,7 +1035,7 @@ function finish(completed){
   stopAudio(completed ? 4 : 1.2);
   if (secs >= 20){
     const s = logSession(secs, completed);
-    if (stageOpen) showDone(s); else toast('✨ Sessie bewaard in je logboek');
+    if (stageOpen) showDone(s); else toast('✨ Session saved to your journal');
   }
   refreshAll();
 }
@@ -1026,8 +1049,8 @@ function stopAudio(f){
 }
 function logSession(secs, completed){
   const person = db.people.find(x => x.id === pl.personId);
-  const s = { id: uid(), date: pl.startedAt || new Date().toISOString(), programId: pl.program.id, programName: pl.program.name, cat: pl.program.cat || 'Eigen',
-    personId: person ? person.id : null, personName: person ? person.name : 'Mezelf', intent: pl.intent.trim(),
+  const s = { id: uid(), date: pl.startedAt || new Date().toISOString(), programId: pl.program.id, programName: pl.program.name, cat: pl.program.cat || 'Custom',
+    personId: person ? person.id : null, personName: person ? person.name : 'Myself', intent: pl.intent.trim(),
     plannedSec: isFinite(sessionTotal()) ? sessionTotal() : totalSec(pl.program), playedSec: Math.round(secs), completed, note:'', rating:'' };
   db.sessions.unshift(s); save(); pl.lastSessionId = s.id; return s;
 }
@@ -1036,7 +1059,7 @@ function logSession(secs, completed){
 function openStage(id){
   const p = getProgram(id); if (!p) return;
   if (pl.playing && pl.program.id !== p.id){
-    if (!confirm(`"${pl.program.name}" loopt nog. Wil je die stoppen en "${p.name}" starten?`)) return;
+    if (!confirm(`"${pl.program.name}" is still playing. Stop it and start "${p.name}"?`)) return;
     finish(false);
   }
   if (!pl.playing) setProgram(p);
@@ -1049,42 +1072,44 @@ function hideStage(){ stageOpen = false; $('#stage').classList.add('hidden'); cl
 function updateStageStatic(){
   const p = pl.program; if (!p) return; const c = cat(p.cat), s = p.steps[pl.idx], m = resolveMode(s);
   if (pl.playing && music.el?.src) music.tune();
-  $('#stCat').textContent = c.icon + '  ' + (p.cat || 'Eigen');
+  $('#stCat').textContent = c.icon + '  ' + (p.cat || 'Custom');
   $('#stName').textContent = p.name;
   const person = db.people.find(x => x.id === pl.personId);
-  $('#stFor').textContent = pl.playing ? [person ? 'voor ' + person.name : 'voor jezelf', pl.intent].filter(Boolean).join(' · ') : '';
+  $('#stFor').textContent = pl.playing ? [person ? 'for ' + person.name : 'for yourself', pl.intent].filter(Boolean).join(' · ') : '';
   $('#stHz').textContent = fmtHz(s.hz);
   const tr = trackFor(p);
-  $('#chipMusic').textContent = tr ? '🎵 ' + tr.t : '🎵 Muziek';
-  $('#stMode').textContent = (tr ? '🎵 ' + tr.t + ' · ' : '') + MODE_LABEL[m] + (m === 'binaural' ? ` · ${fmtHz(carrierOf(s) - s.hz/2)} / ${fmtHz(carrierOf(s) + s.hz/2)} Hz · 🎧 koptelefoon` : m === 'isochronic' ? ` · toon ${fmtHz(carrierOf(s))} Hz` : '');
+  $('#chipMusic').textContent = tr ? '🎵 ' + tr.t : '🎵 Music';
+  $('#stMode').textContent = (tr ? '🎵 ' + tr.t + ' · ' : '') + MODE_LABEL[m] + (m === 'binaural' ? ` · ${fmtHz(carrierOf(s) - s.hz/2)} / ${fmtHz(carrierOf(s) + s.hz/2)} Hz · 🎧 headphones` : m === 'isochronic' ? ` · tone ${fmtHz(carrierOf(s))} Hz` : '');
   $('#stSetup').classList.toggle('hidden', pl.playing);
   $('#stStop').classList.toggle('hidden', !pl.playing);
   $('#stFav').textContent = db.favs.includes(p.id) ? '♥' : '♡';
   $('#stFav').style.color = db.favs.includes(p.id) ? '#ff7aa8' : '';
   $('#stFav').style.visibility = p.id === 'studio' || p.id === 'shared' ? 'hidden' : 'visible';
-  $('#chipBreath').textContent = db.settings.breath === 'off' ? 'Ademhaling' : BREATH[db.settings.breath].n;
+  $('#chipBreath').textContent = db.settings.breath === 'off' ? 'Breathing' : BREATH[db.settings.breath].n;
   $('#chipEnd').textContent = END[db.settings.endMode];
   if (!pl.playing){
-    $('#stPerson').innerHTML = `<option value="">Mezelf</option>` + db.people.map(x => `<option value="${esc(x.id)}">${esc(x.name)}</option>`).join('');
+    $('#stPerson').innerHTML = `<option value="">Myself</option>` + db.people.map(x => `<option value="${esc(x.id)}">${esc(x.name)}</option>`).join('');
     $('#stPerson').value = db.people.some(x => x.id === pl.personId) ? pl.personId : '';
     $('#stIntent').value = pl.intent;
   }
   updateTime();
 }
+// alleen opnieuw tekenen als de toestand verandert: anders valt een klik op het icoon weg (vooral Safari/iOS)
+function setPlayIcon(b, size){ const k = pl.playing && !pl.paused ? 'pause' : 'play'; if (b.dataset.icon === k) return; b.dataset.icon = k; b.innerHTML = icon(k, size); }
 function updateTime(){
   const p = pl.program; if (!p) return; const s = p.steps[pl.idx];
   const left = pl.playing ? s.sec - stepElapsed() : s.sec;
-  $('#stStep').textContent = `Stap ${pl.idx + 1}/${p.steps.length}${s.label ? ' · ' + s.label : ''} · nog ${fmt(left)}`;
+  $('#stStep').textContent = `Step ${pl.idx + 1}/${p.steps.length}${s.label ? ' · ' + s.label : ''} · ${fmt(left)} left`;
   $('#stTime').textContent = `${fmt(playedSeconds())} / ${fmt(sessionTotal())}`;
-  $('#stPlay').innerHTML = pl.playing && !pl.paused ? icon('pause', 32) : icon('play', 32);
-  if (pl.playing){ $('#miniSub').textContent = `${fmtHz(s.hz)} Hz · ${fmt(playedSeconds())} / ${fmt(sessionTotal())}${pl.paused ? ' · gepauzeerd' : ''}`; $('#miniProg').style.width = progress() * 100 + '%'; }
+  setPlayIcon($('#stPlay'), 32);
+  if (pl.playing){ $('#miniSub').textContent = `${fmtHz(s.hz)} Hz · ${fmt(playedSeconds())} / ${fmt(sessionTotal())}${pl.paused ? ' · paused' : ''}`; $('#miniProg').style.width = progress() * 100 + '%'; }
 }
 function refreshAll(){
   updateStageStatic();
   const p = pl.program, showMini = pl.playing && !stageOpen;
   $('#mini').classList.toggle('hidden', !showMini);
   if (p){ const c = cat(p.cat); const mini = $('#mini'); mini.style.setProperty('--g0', c.g[0]); mini.style.setProperty('--g1', c.g[1]);
-    $('#miniArt').textContent = c.icon; $('#miniName').textContent = p.name; $('#miniPlay').innerHTML = pl.playing && !pl.paused ? icon('pause', 20) : icon('play', 20); }
+    $('#miniArt').textContent = c.icon; $('#miniName').textContent = p.name; setPlayIcon($('#miniPlay'), 20); }
   // live-markering in kaarten / studio
   $$('.pcard').forEach(el => el.classList.toggle('playing', pl.playing && el.dataset.open === p?.id));
   if ($('#studio').classList.contains('active')) updateStudioPlayBtn();
@@ -1097,25 +1122,25 @@ function closeSheet(){ sheetKind = null; $('#sheet').classList.remove('open'); }
 function renderSheet(){
   if (!sheetKind) return; const b = $('#sheetBody');
   if (sheetKind === 'mix'){
-    b.innerHTML = `<h3>Geluidslagen</h3>
+    b.innerHTML = `<h3>Sound layers</h3>
       <div class="chips" style="margin-bottom:12px">${SCAPES.map((s, i) => `<button class="chip" data-scape="${i}">${s.n}</button>`).join('')}</div>
-      ${mixRow('vol', '🔊', 'Hoofdvolume', db.settings.volume / 100)}
-      ${mixRow('tone', '〰️', 'Frequentie', db.settings.toneLevel)}
-      ${trackFor(pl.program) ? mixRow('music', '🎵', 'Muziek', db.settings.musicLevel) : ''}
-      ${voiceFor(pl.program) ? mixRow('voice', '🗣️', 'Stem', db.settings.voiceLevel) : ''}
+      ${mixRow('vol', '🔊', 'Master volume', db.settings.volume / 100)}
+      ${mixRow('tone', '〰️', 'Frequency', db.settings.toneLevel)}
+      ${trackFor(pl.program) ? mixRow('music', '🎵', 'Music', db.settings.musicLevel) : ''}
+      ${voiceFor(pl.program) ? mixRow('voice', '🗣️', 'Voice', db.settings.voiceLevel) : ''}
       <div style="height:1px;background:var(--line);margin:12px 0"></div>
       ${Object.entries(AMB).map(([k, a]) => mixRow(k, a.i, a.n, db.ambient[k] || 0)).join('')}`;
   } else if (sheetKind === 'music'){
     const cur = trackFor(pl.program)?.id || '', studioOn = pl.program?.id === 'studio';
     const opt = (id, i, n, sub) => `<button class="opt ${cur === id ? 'on' : ''}" data-track="${id}" ${studioOn && id ? 'disabled' : ''}><span><b>${i} ${n}</b><br><small>${sub}</small></span>${cur === id ? '✓' : ''}</button>`;
-    b.innerHTML = `<h3>Muziek</h3><p class="small muted" style="margin:-6px 0 12px">${studioOn ? 'In de Studio hoor je alleen de frequentie.' : 'De frequentie van het programma klinkt zacht onder de muziek. De muziek wordt gestemd op de frequentie: die valt precies op een toon van het stuk en blijft zelf onveranderd. Regel de verhouding bij Geluidslagen.'}</p>` +
-      opt('', '〰️', 'Geen muziek', 'Alleen de frequentie: pure toon, binaurale beat of isochrone pulsen') +
+    b.innerHTML = `<h3>Music</h3><p class="small muted" style="margin:-6px 0 12px">${studioOn ? 'In the Studio you only hear the frequency.' : 'The program\'s frequency plays softly beneath the music. The music is tuned to the frequency: it lands exactly on a note of the piece and stays unchanged itself. Set the balance under Sound layers.'}</p>` +
+      opt('', '〰️', 'No music', 'Only the frequency: pure tone, binaural beat or isochronic pulses') +
       TRACKS.map(t => opt(t.id, t.i, esc(t.t), `${esc(t.s)} · ${Math.round(t.dur / 60)} min`)).join('') +
-      `<div class="credit">Muziek: Kevin MacLeod (<a href="https://incompetech.com" target="_blank" rel="noopener">incompetech.com</a>), Licensed under Creative Commons: By Attribution 4.0, <a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener">creativecommons.org/licenses/by/4.0</a>. Ingekort en opnieuw gecodeerd. Langere sessies herhalen het stuk.</div>`;
+      `<div class="credit">Music: Kevin MacLeod (<a href="https://incompetech.com" target="_blank" rel="noopener">incompetech.com</a>), Licensed under Creative Commons: By Attribution 4.0, <a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener">creativecommons.org/licenses/by/4.0</a>. Shortened and re-encoded. Longer sessions repeat the piece.</div>`;
   } else if (sheetKind === 'breath'){
-    b.innerHTML = `<h3>Ademgids</h3>` + Object.entries(BREATH).map(([k, x]) => `<button class="opt ${db.settings.breath === k ? 'on' : ''}" data-breath="${k}"><span><b>${x.n}</b><br><small>${x.s}</small></span>${db.settings.breath === k ? '✓' : ''}</button>`).join('');
+    b.innerHTML = `<h3>Breathing guide</h3>` + Object.entries(BREATH).map(([k, x]) => `<button class="opt ${db.settings.breath === k ? 'on' : ''}" data-breath="${k}"><span><b>${x.n}</b><br><small>${x.s}</small></span>${db.settings.breath === k ? '✓' : ''}</button>`).join('');
   } else if (sheetKind === 'end'){
-    b.innerHTML = `<h3>Hoe lang?</h3>` + Object.entries(END).map(([k, n]) => `<button class="opt ${db.settings.endMode === k ? 'on' : ''}" data-end="${k}"><span><b>${n}</b><br><small>${k === 'once' ? 'Het programma speelt één keer en stopt dan' : k === 'loop' ? 'Blijft doorlopen tot je zelf stopt' : 'Herhaalt en zwakt na ' + n + ' zacht af. Fijn als slaaptimer'}</small></span>${db.settings.endMode === k ? '✓' : ''}</button>`).join('');
+    b.innerHTML = `<h3>How long?</h3>` + Object.entries(END).map(([k, n]) => `<button class="opt ${db.settings.endMode === k ? 'on' : ''}" data-end="${k}"><span><b>${n}</b><br><small>${k === 'once' ? 'The program plays once and then stops' : k === 'loop' ? 'Keeps going until you stop it' : 'Repeats and gently fades out after ' + n + '. Nice as a sleep timer'}</small></span>${db.settings.endMode === k ? '✓' : ''}</button>`).join('');
   } else if (sheetKind === 'steps'){
     const p = pl.program;
     b.innerHTML = `<h3>${esc(p.name)}</h3><p class="small muted" style="margin:-6px 0 12px">${esc(p.desc || '')}</p><div class="steplist">` +
@@ -1176,14 +1201,14 @@ $('#miniPlay').onclick = togglePlay;
 /* ---- Afronden ---- */
 function showDone(s){
   pl.rating = 0;
-  $('#doneInfo').textContent = `${fmtMin(s.playedSec)} ${s.programName}${s.personId ? ' voor ' + s.personName : ''}${s.completed ? '' : ' (eerder gestopt)'}`;
+  $('#doneInfo').textContent = `${fmtMin(s.playedSec)} ${s.programName}${s.personId ? ' for ' + s.personName : ''}${s.completed ? '' : ' (stopped early)'}`;
   $('#doneNote').value = ''; drawStars(); $('#stDone').classList.remove('hidden');
 }
 function drawStars(){ $('#doneStars').innerHTML = [1,2,3,4,5].map(i => `<button class="${i <= pl.rating ? 'on' : ''}" data-r="${i}">★</button>`).join(''); }
 $('#doneStars').onclick = e => { const r = e.target.dataset.r; if (r){ pl.rating = +r; drawStars(); } };
 $('#doneSave').onclick = () => { const s = db.sessions.find(x => x.id === pl.lastSessionId);
   if (s){ s.note = $('#doneNote').value.trim(); s.rating = pl.rating || ''; save(); }
-  $('#stDone').classList.add('hidden'); toast('Bewaard in je logboek'); };
+  $('#stDone').classList.add('hidden'); toast('Saved to your journal'); };
 $('#doneSkip').onclick = () => $('#stDone').classList.add('hidden');
 
 /* ---- Wake lock & media session ---- */
@@ -1193,10 +1218,10 @@ function releaseWakeLock(){ try { wakeLock?.release(); } catch (e) {} wakeLock =
 function mediaSession(){
   if (!('mediaSession' in navigator)) return;
   try {
-    navigator.mediaSession.metadata = new MediaMetadata({ title: pl.program.name, artist: 'FreqHeal', album: pl.program.cat || 'Eigen' });
+    navigator.mediaSession.metadata = new MediaMetadata({ title: pl.program.name, artist: 'FreqHeal', album: pl.program.cat || 'Custom' });
     navigator.mediaSession.playbackState = 'playing';
-    navigator.mediaSession.setActionHandler('play', togglePlay);
-    navigator.mediaSession.setActionHandler('pause', togglePlay);
+    navigator.mediaSession.setActionHandler('play', () => { if (!pl.playing || pl.paused) togglePlay(); });
+    navigator.mediaSession.setActionHandler('pause', () => { if (pl.playing && !pl.paused) togglePlay(); });
     navigator.mediaSession.setActionHandler('nexttrack', () => jump(1));
     navigator.mediaSession.setActionHandler('previoustrack', () => jump(-1));
     navigator.mediaSession.setActionHandler('stop', () => finish(false));
@@ -1256,10 +1281,10 @@ function draw(ts){
 /* ============ WAV-export ============ */
 async function exportWav(p){
   if (!p) return; const total = totalSec(p);
-  if (total > 3600){ alert('WAV-export kan tot 60 minuten. Kort het programma in of maak een kopie met minder stappen.'); return; }
+  if (total > 3600){ alert('WAV export is limited to 60 minutes. Shorten the program or make a copy with fewer steps.'); return; }
   const amb = Object.entries(db.ambient).filter(([, v]) => v > 0);
-  if (!confirm(`"${p.name}" (${fmt(total)}) exporteren als WAV-bestand?${trackFor(p) || voiceFor(p) ? '\nMuziek en stem zitten niet in het bestand, alleen de frequentie.' : ''}${amb.length ? '\nJe huidige geluidslagen worden meegemixt.' : ''}\nHet bestand wordt ongeveer ${Math.round(total * 32000 * 4 / 1048576)} MB.`)) return;
-  toast('WAV wordt gemaakt…');
+  if (!confirm(`Export "${p.name}" (${fmt(total)}) as a WAV file?${trackFor(p) || voiceFor(p) ? '\nMusic and voice are not included in the file, only the frequency.' : ''}${amb.length ? '\nYour current sound layers will be mixed in.' : ''}\nThe file will be about ${Math.round(total * 32000 * 4 / 1048576)} MB.`)) return;
+  toast('Creating WAV…');
   await new Promise(r => setTimeout(r, 50));
   try {
     const sr = 32000, oc = new OfflineAudioContext(2, Math.ceil(sr * (total + .5)), sr);
@@ -1281,8 +1306,8 @@ async function exportWav(p){
     const buf = await oc.startRendering();
     const blob = encodeWav(buf), a = document.createElement('a');
     a.href = URL.createObjectURL(blob); a.download = p.name.replace(/[^\w\- ]+/g, '').trim() + '.wav'; a.click();
-    setTimeout(() => URL.revokeObjectURL(a.href), 5000); toast('⬇ WAV klaar');
-  } catch (e){ alert('Export mislukt: ' + e.message); }
+    setTimeout(() => URL.revokeObjectURL(a.href), 5000); toast('⬇ WAV ready');
+  } catch (e){ alert('Export failed: ' + e.message); }
 }
 function encodeWav(buf){
   const ch = buf.numberOfChannels, sr = buf.sampleRate, n = buf.length, dv = new DataView(new ArrayBuffer(44 + n * ch * 2));
@@ -1315,80 +1340,80 @@ function card(p){
   const c = cat(p.cat), fav = db.favs.includes(p.id), playing = pl.playing && pl.program?.id === p.id, own = !p.id.startsWith('b-');
   return `<article class="pcard ${playing ? 'playing' : ''}" data-open="${esc(p.id)}" style="--g0:${c.g[0]};--g1:${c.g[1]}">
     <div class="pcard-art"><span class="pcard-icon">${c.icon}</span>${spark(p)}
-      <button class="fav ${fav ? 'on' : ''}" data-fav="${esc(p.id)}" title="Favoriet">${fav ? '♥' : '♡'}</button>
+      <button class="fav ${fav ? 'on' : ''}" data-fav="${esc(p.id)}" title="Favorite">${fav ? '♥' : '♡'}</button>
       ${playing ? '<span class="eq"><i></i><i></i><i></i></span>' : ''}</div>
     <div class="pcard-body">
-      <div class="pcard-meta"><span>${esc(p.cat || 'Eigen')}</span><span>${fmt(totalSec(p))}</span></div>
+      <div class="pcard-meta"><span>${esc(p.cat || 'Custom')}</span><span>${fmt(totalSec(p))}</span></div>
       <h3>${esc(p.name)}</h3><p>${esc(p.desc || '')}</p>
       <div class="freqs">${p.steps.slice(0, 5).map(s => `<span>${fmtHz(s.hz)} Hz</span>`).join('')}${p.steps.length > 5 ? `<span>+${p.steps.length - 5}</span>` : ''}</div>
-      <div class="pcard-actions">${own ? `<button class="link" data-edit="${esc(p.id)}">Bewerken</button><button class="link" data-del="${esc(p.id)}">Verwijderen</button>` : `<button class="link" data-copy="${esc(p.id)}">Aanpassen</button>`}<button class="link" data-share="${esc(p.id)}">Delen</button><button class="link" data-wav="${esc(p.id)}">WAV</button></div>
+      <div class="pcard-actions">${own ? `<button class="link" data-edit="${esc(p.id)}">Edit</button><button class="link" data-del="${esc(p.id)}">Delete</button>` : `<button class="link" data-copy="${esc(p.id)}">Customize</button>`}<button class="link" data-share="${esc(p.id)}">Share</button><button class="link" data-wav="${esc(p.id)}">WAV</button></div>
     </div></article>`;
 }
 function renderDiscover(){
   const h = new Date().getHours();
-  const greet = h < 6 ? 'Goedenacht' : h < 12 ? 'Goedemorgen' : h < 18 ? 'Goedemiddag' : 'Goedenavond';
+  const greet = h < 6 ? 'Good night' : h < 12 ? 'Good morning' : h < 18 ? 'Good afternoon' : 'Good evening';
   const rec = getProgram(h < 6 ? 'b-sleep' : h < 11 ? 'b-morning' : h < 14 ? 'b-focus' : h < 17 ? 'b-nap' : h < 22 ? 'b-relax' : 'b-sleep');
   const rc = cat(rec.cat), st = stats(), person = db.people.find(x => x.id === pl.personId);
-  const cats = Object.keys(CATS).filter(k => k !== 'Eigen' || allPrograms().some(p => (p.cat || 'Eigen') === 'Eigen' || !CATS[p.cat]));
+  const cats = Object.keys(CATS).filter(k => k !== 'Custom' || allPrograms().some(p => (p.cat || 'Custom') === 'Custom' || !CATS[p.cat]));
   const favs = allPrograms().filter(p => db.favs.includes(p.id));
   $('#discover').innerHTML = `
     <div class="hero">
       <div>
         <div class="eyebrow">${greet} ✦</div>
-        <h1>Hoe wil je je <em>voelen</em>?</h1>
-        <p>Kies een stemming, of begin direct met de aanbeveling voor dit moment. Zet je koptelefoon op voor binaurale beats.</p>
+        <h1>How do you want to <em>feel</em>?</h1>
+        <p>Pick a mood, or start right away with the recommendation for this moment. Put on headphones for binaural beats.</p>
         <div class="stat-row">
-          <span class="stat">🔥 <b>${st.streak}</b> ${st.streak === 1 ? 'dag' : 'dagen'} op rij</span>
-          <span class="stat">⏱ <b>${Math.round(st.week / 60)}</b> min deze week</span>
-          <span class="stat">🎧 <b>${st.count}</b> sessies</span>
+          <span class="stat">🔥 <b>${st.streak}</b> ${st.streak === 1 ? 'day' : 'days'} in a row</span>
+          <span class="stat">⏱ <b>${Math.round(st.week / 60)}</b> min this week</span>
+          <span class="stat">🎧 <b>${st.count}</b> sessions</span>
         </div>
       </div>
       <button class="hero-rec" data-open="${rec.id}" style="--g0:${rc.g[0]};--g1:${rc.g[1]}">
         <span class="big-icon">${rc.icon}</span>
-        <span class="eyebrow">Aanbevolen nu</span><b>${esc(rec.name)}</b><span style="opacity:.85">${fmt(totalSec(rec))} · ${esc(rec.cat)}</span>
+        <span class="eyebrow">Recommended now</span><b>${esc(rec.name)}</b><span style="opacity:.85">${fmt(totalSec(rec))} · ${esc(rec.cat)}</span>
         <span class="go">${icon('play', 24)}</span>
       </button>
     </div>
-    ${person && !pl.playing ? `<div class="banner"><span class="avatar" style="width:38px;height:38px;font-size:15px;${avatarStyle(person)}">${initials(person.name)}</span><div style="flex:1"><b>Sessie voor ${esc(person.name)}</b><div class="small muted">Kies hieronder een programma${person.intent ? ' · intentie: ' + esc(person.intent) : ''}</div></div><button class="btn sm" data-clearperson>✕</button></div>` : ''}
-    <div class="moods-wrap"><button class="mv l off" data-mv="-1" aria-label="Naar links">‹</button><div class="moods">
-      <button class="mood all ${!filterCat ? 'on' : ''}" data-cat=""><span class="mi">✦</span><b>Alles</b><small>${allPrograms().length} programma's</small></button>
+    ${person && !pl.playing ? `<div class="banner"><span class="avatar" style="width:38px;height:38px;font-size:15px;${avatarStyle(person)}">${initials(person.name)}</span><div style="flex:1"><b>Session for ${esc(person.name)}</b><div class="small muted">Choose a program below${person.intent ? ' · intention: ' + esc(person.intent) : ''}</div></div><button class="btn sm" data-clearperson>✕</button></div>` : ''}
+    <div class="moods-wrap"><button class="mv l off" data-mv="-1" aria-label="Scroll left">‹</button><div class="moods">
+      <button class="mood all ${!filterCat ? 'on' : ''}" data-cat=""><span class="mi">✦</span><b>All</b><small>${allPrograms().length} programs</small></button>
       ${cats.map(k => { const c = CATS[k]; return `<button class="mood ${filterCat === k ? 'on' : ''}" data-cat="${k}" style="--g0:${c.g[0]};--g1:${c.g[1]}"><span class="mi">${c.icon}</span><b>${k}</b><small>${c.tag}</small></button>`; }).join('')}
-    </div><button class="mv r" data-mv="1" aria-label="Naar rechts">›</button></div>
-    ${favs.length && !filterCat ? `<div class="sub">♥ Favorieten</div><div class="grid" style="margin-bottom:28px">${favs.map(card).join('')}</div>` : ''}
-    <div class="toolbar"><h2>${filterCat ? CATS[filterCat].icon + ' ' + filterCat : "Alle programma's"}</h2>
-      <input id="search" placeholder="🔍  Zoek op naam of Hz…" value="${esc(search)}">
-      <button class="btn primary" data-new>+ Nieuw programma</button></div>
+    </div><button class="mv r" data-mv="1" aria-label="Scroll right">›</button></div>
+    ${favs.length && !filterCat ? `<div class="sub">♥ Favorites</div><div class="grid" style="margin-bottom:28px">${favs.map(card).join('')}</div>` : ''}
+    <div class="toolbar"><h2>${filterCat ? CATS[filterCat].icon + ' ' + filterCat : "All programs"}</h2>
+      <input id="search" placeholder="🔍  Search by name or Hz…" value="${esc(search)}">
+      <button class="btn primary" data-new>+ New program</button></div>
     <div class="grid" id="discGrid"></div>`;
   renderDiscGrid();
   $('#search').oninput = e => { search = e.target.value; renderDiscGrid(); };
 }
 function renderDiscGrid(){
   const q = search.toLowerCase();
-  const list = allPrograms().filter(p => (!filterCat || (CATS[p.cat] ? p.cat : 'Eigen') === filterCat) &&
+  const list = allPrograms().filter(p => (!filterCat || (CATS[p.cat] ? p.cat : 'Custom') === filterCat) &&
     (!q || (p.name + ' ' + (p.desc || '') + ' ' + p.cat + ' ' + p.steps.map(s => s.hz + ' ' + (s.label || '')).join(' ')).toLowerCase().includes(q)));
-  $('#discGrid').innerHTML = list.map(card).join('') || '<div class="empty" style="grid-column:1/-1">Geen programma\'s gevonden.</div>';
+  $('#discGrid').innerHTML = list.map(card).join('') || '<div class="empty" style="grid-column:1/-1">No programs found.</div>';
 }
 $('#discover').addEventListener('click', e => {
   const t = e.target.closest('button,[data-open]'); if (!t) return;
   if (t.dataset.fav){ e.stopPropagation(); return toggleFav(t.dataset.fav); }
   if (t.dataset.cat !== undefined){ filterCat = filterCat === t.dataset.cat ? '' : t.dataset.cat; return renderDiscover(); }
-  if (t.hasAttribute('data-new')) return openEditor({ id:null, name:'', cat:'Eigen', desc:'', steps:[S(528,5,'auto')] });
+  if (t.hasAttribute('data-new')) return openEditor({ id:null, name:'', cat:'Custom', desc:'', steps:[S(528,5,'auto')] });
   if (t.hasAttribute('data-clearperson')){ pl.personId = ''; pl.intent = ''; return renderDiscover(); }
-  if (t.dataset.copy){ const p = getProgram(t.dataset.copy); return openEditor({ ...structuredClone(p), id:null, name:p.name + ' (eigen)' }); }
+  if (t.dataset.copy){ const p = getProgram(t.dataset.copy); return openEditor({ ...structuredClone(p), id:null, name:p.name + ' (custom)' }); }
   if (t.dataset.edit) return openEditor(structuredClone(getProgram(t.dataset.edit)));
   if (t.dataset.wav) return exportWav(getProgram(t.dataset.wav));
   if (t.dataset.share) return openShare(getProgram(t.dataset.share));
-  if (t.dataset.del){ const p = getProgram(t.dataset.del); if (confirm(`"${p.name}" verwijderen?`)){ db.programs = db.programs.filter(x => x.id !== p.id); db.favs = db.favs.filter(x => x !== p.id); save(); renderDiscover(); } return; }
+  if (t.dataset.del){ const p = getProgram(t.dataset.del); if (confirm(`Delete "${p.name}"?`)){ db.programs = db.programs.filter(x => x.id !== p.id); db.favs = db.favs.filter(x => x !== p.id); save(); renderDiscover(); } return; }
   if (t.dataset.open) openStage(t.dataset.open);
 });
 
 /* ============ Studio ============ */
 const BANDS = [
-  { k:'Delta', a:.5, b:4,  c:'#6366f1', d:'Diepe, droomloze slaap en lichamelijk herstel.', cat:'Slapen' },
-  { k:'Theta', a:4,  b:8,  c:'#a855f7', d:'Meditatie, dromen, intuïtie en creativiteit.', cat:'Meditatie' },
-  { k:'Alfa',  a:8,  b:13, c:'#14b8a6', d:'Ontspannen alertheid, rustige focus en flow.', cat:'Ontspannen' },
-  { k:'Bèta',  a:13, b:30, c:'#f59e0b', d:'Concentratie, actief denken en probleemoplossing.', cat:'Focus' },
-  { k:'Gamma', a:30, b:50, c:'#f43f5e', d:'Helderheid, alertheid en informatie verwerken.', cat:'Energie' },
+  { k:'Delta', a:.5, b:4,  c:'#6366f1', d:'Deep, dreamless sleep and physical recovery.', cat:'Sleep' },
+  { k:'Theta', a:4,  b:8,  c:'#a855f7', d:'Meditation, dreaming, intuition and creativity.', cat:'Meditation' },
+  { k:'Alpha', a:8,  b:13, c:'#14b8a6', d:'Relaxed alertness, calm focus and flow.', cat:'Relax' },
+  { k:'Beta',  a:13, b:30, c:'#f59e0b', d:'Concentration, active thinking and problem solving.', cat:'Focus' },
+  { k:'Gamma', a:30, b:50, c:'#f43f5e', d:'Clarity, alertness and processing information.', cat:'Energy' },
 ];
 const bandOf = hz => BANDS.find(b => hz < b.b) || BANDS[4];
 const studio = { mode:'binaural', beat:10, carrier:200, tone:528, dur:20, person:'' };
@@ -1396,53 +1421,53 @@ const LOG = { beat:[.5, 50], tone:[20, 2000] };
 const toPos = (v, [a, b]) => Math.round(Math.log(v / a) / Math.log(b / a) * 1000);
 const fromPos = (p, [a, b]) => +(a * (b / a) ** (p / 1000)).toFixed(p > 500 && b > 100 ? 0 : 2);
 function studioStep(){ return studio.mode === 'tone'
-  ? { hz: studio.tone, sec: studio.dur * 60, mode:'tone', label:'Pure toon', carrier:null }
+  ? { hz: studio.tone, sec: studio.dur * 60, mode:'tone', label:'Pure tone', carrier:null }
   : { hz: studio.beat, sec: studio.dur * 60, mode: studio.mode === 'iso' ? 'isochronic' : 'binaural', carrier: studio.carrier, label: bandOf(studio.beat).k }; }
 let studioProg = null;
 function studioProgram(){
   const s = studioStep(), b = studio.mode === 'tone' ? null : bandOf(s.hz);
   if (!studioProg) studioProg = { id:'studio', steps:[s] };
-  Object.assign(studioProg, { name: 'Studio · ' + fmtHz(s.hz) + ' Hz', cat: b ? b.cat : 'Solfeggio', desc: 'Live gemaakt in de Studio.' });
+  Object.assign(studioProg, { name: 'Studio · ' + fmtHz(s.hz) + ' Hz', cat: b ? b.cat : 'Solfeggio', desc: 'Made live in the Studio.' });
   studioProg.steps[0] = s; return studioProg;
 }
 function renderStudio(){
   const tone = studio.mode === 'tone';
   $('#studio').innerHTML = `
-    <div class="page-head"><h1>Studio</h1><p>Maak live je eigen frequentie. Schuif tijdens het afspelen en hoor het direct veranderen.</p></div>
+    <div class="page-head"><h1>Studio</h1><p>Create your own frequency live. Move the sliders while it plays and hear it change instantly.</p></div>
     <div class="studio">
       <div class="studio-main" id="stuMain">
         <div class="seg" id="stuMode">
-          <button data-m="binaural" class="${studio.mode === 'binaural' ? 'on' : ''}">🎧 Binauraal</button>
-          <button data-m="iso" class="${studio.mode === 'iso' ? 'on' : ''}">〰️ Isochroon</button>
-          <button data-m="tone" class="${tone ? 'on' : ''}">✨ Pure toon</button>
+          <button data-m="binaural" class="${studio.mode === 'binaural' ? 'on' : ''}">🎧 Binaural</button>
+          <button data-m="iso" class="${studio.mode === 'iso' ? 'on' : ''}">〰️ Isochronic</button>
+          <button data-m="tone" class="${tone ? 'on' : ''}">✨ Pure tone</button>
         </div>
         <div class="readout"><div class="big"><span id="stuBig"></span><small>Hz</small></div><span class="band-pill" id="stuBand"></span></div>
         <p class="muted" id="stuDesc" style="margin:0"></p>
         ${tone ? '' : `<div class="bandbar" id="bandbar">${BANDS.map(b => `<div style="flex:${Math.log(b.b / b.a)};background:${b.c}" data-b="${b.k}"></div>`).join('')}<span class="bandmarker" id="bandMarker"></span></div>
           <div class="bandlabels">${BANDS.map(b => `<span style="flex:${Math.log(b.b / b.a)}">${b.k}</span>`).join('')}</div>`}
-        ${tone ? `<div class="ctrl"><div class="row"><label>Frequentie</label><output id="oTone"></output></div><input type="range" id="rTone" min="0" max="1000" value="${toPos(studio.tone, LOG.tone)}"></div>`
-          : `<div class="ctrl"><div class="row"><label>Beat (hersengolf)</label><output id="oBeat"></output></div><input type="range" id="rBeat" min="0" max="1000" value="${toPos(studio.beat, LOG.beat)}"></div>
-             <div class="ctrl"><div class="row"><label>Draaggolf (toonhoogte)</label><output id="oCar"></output></div><input type="range" id="rCar" min="60" max="700" value="${studio.carrier}"></div>`}
+        ${tone ? `<div class="ctrl"><div class="row"><label>Frequency</label><output id="oTone"></output></div><input type="range" id="rTone" min="0" max="1000" value="${toPos(studio.tone, LOG.tone)}"></div>`
+          : `<div class="ctrl"><div class="row"><label>Beat (brainwave)</label><output id="oBeat"></output></div><input type="range" id="rBeat" min="0" max="1000" value="${toPos(studio.beat, LOG.beat)}"></div>
+             <div class="ctrl"><div class="row"><label>Carrier (pitch)</label><output id="oCar"></output></div><input type="range" id="rCar" min="60" max="700" value="${studio.carrier}"></div>`}
         <div class="chips" style="margin:8px 0 22px">${(tone
-          ? [[174,'174'],[285,'285'],[396,'396'],[417,'417'],[432,'432'],[528,'528'],[639,'639'],[741,'741'],[852,'852'],[963,'963'],[136.1,'Om 136,1']]
-          : [[2,'Delta 2'],[4,'Theta 4'],[6,'Theta 6'],[7.83,'Schumann 7,83'],[10,'Alfa 10'],[14,'Bèta 14'],[18,'Bèta 18'],[40,'Gamma 40']]
+          ? [[174,'174'],[285,'285'],[396,'396'],[417,'417'],[432,'432'],[528,'528'],[639,'639'],[741,'741'],[852,'852'],[963,'963'],[136.1,'Om 136.1']]
+          : [[2,'Delta 2'],[4,'Theta 4'],[6,'Theta 6'],[7.83,'Schumann 7.83'],[10,'Alpha 10'],[14,'Beta 14'],[18,'Beta 18'],[40,'Gamma 40']]
           ).map(([v, n]) => `<button class="chip" data-preset="${v}">${n}</button>`).join('')}</div>
         <div class="row">
           <button class="btn primary" id="stuPlay"></button>
           <select id="stuDur" style="width:auto;border-radius:999px">${[5,10,15,20,30,45,60].map(m => `<option value="${m}" ${studio.dur === m ? 'selected' : ''}>${m} min</option>`).join('')}</select>
-          <select id="stuPerson" style="width:auto;border-radius:999px"><option value="">Voor mezelf</option>${db.people.map(p => `<option value="${esc(p.id)}" ${studio.person === p.id ? 'selected' : ''}>Voor ${esc(p.name)}</option>`).join('')}</select>
-          <button class="btn" id="stuFull" title="Volledig scherm">⛶</button>
-          <button class="btn" id="stuSave">Opslaan als programma</button>
+          <select id="stuPerson" style="width:auto;border-radius:999px"><option value="">For myself</option>${db.people.map(p => `<option value="${esc(p.id)}" ${studio.person === p.id ? 'selected' : ''}>For ${esc(p.name)}</option>`).join('')}</select>
+          <button class="btn" id="stuFull" title="Full screen">⛶</button>
+          <button class="btn" id="stuSave">Save as program</button>
         </div>
       </div>
       <div class="panel">
-        ${tone ? `<h3>Pure tonen</h3><p class="muted small">Eén enkele toon die je direct hoort. Solfeggio-frequenties en planetaire tonen hebben elk hun eigen traditionele betekenis (zie Kennis). Je hebt geen koptelefoon nodig.</p>`
-          : studio.mode === 'binaural' ? `<h3>Zo werkt een binaurale beat</h3><p class="muted small">Elk oor krijgt een iets andere toon. Je hersenen horen het verschil als een zachte "beat". Dit werkt alleen met een koptelefoon.</p>
-          <div class="ears"><div class="ear">Links<b id="eL"></b>Hz</div><div style="font-size:22px">🧠</div><div class="ear">Rechts<b id="eR"></b>Hz</div>
-          <div class="brain">Je hoort een beat van <b id="eB"></b> Hz</div></div>`
-          : `<h3>Isochrone pulsen</h3><p class="muted small">Eén toon die ritmisch aan en uit gaat. Je hebt geen koptelefoon nodig en het effect is duidelijker hoorbaar dan bij binaurale beats.</p>
-          <div class="ears"><div class="ear" style="grid-column:1/-1">Toon<b id="eL"></b>Hz</div><div class="brain">Pulseert <b id="eB"></b>× per seconde</div></div>`}
-        <div class="notice" style="margin-top:16px">Begin zacht en bouw het volume langzaam op. Luister niet tijdens het autorijden. Heb je epilepsie, dan kun je beter eerst met je arts overleggen.</div>
+        ${tone ? `<h3>Pure tones</h3><p class="muted small">A single tone you hear directly. Solfeggio frequencies and planetary tones each have their own traditional meaning (see Learn). You don't need headphones.</p>`
+          : studio.mode === 'binaural' ? `<h3>How a binaural beat works</h3><p class="muted small">Each ear gets a slightly different tone. Your brain hears the difference as a soft "beat". This only works with headphones.</p>
+          <div class="ears"><div class="ear">Left<b id="eL"></b>Hz</div><div style="font-size:22px">🧠</div><div class="ear">Right<b id="eR"></b>Hz</div>
+          <div class="brain">You hear a beat of <b id="eB"></b> Hz</div></div>`
+          : `<h3>Isochronic pulses</h3><p class="muted small">A single tone that switches on and off rhythmically. You don't need headphones, and the effect is easier to hear than with binaural beats.</p>
+          <div class="ears"><div class="ear" style="grid-column:1/-1">Tone<b id="eL"></b>Hz</div><div class="brain">Pulses <b id="eB"></b>× per second</div></div>`}
+        <div class="notice" style="margin-top:16px">Start quietly and raise the volume slowly. Don't listen while driving. If you have epilepsy, check with your doctor first.</div>
       </div>
     </div>`;
   updateStudioReadout(); updateStudioPlayBtn();
@@ -1452,8 +1477,8 @@ function updateStudioReadout(){
   const color = tone ? '#c06cf0' : b.c;
   $('#stuMain').style.setProperty('--bandc', hexA(color, .45));
   $('#stuBig').textContent = fmtHz(hz);
-  const pill = $('#stuBand'); pill.style.background = color; pill.textContent = tone ? 'Hoorbare toon' : b.k + 'golven';
-  $('#stuDesc').textContent = tone ? (SOLF.find(x => Math.abs(x.hz - hz) < 1)?.d || 'Een pure sinustoon. Zoek je eigen frequentie.') : b.d;
+  const pill = $('#stuBand'); pill.style.background = color; pill.textContent = tone ? 'Audible tone' : b.k + ' waves';
+  $('#stuDesc').textContent = tone ? (SOLF.find(x => Math.abs(x.hz - hz) < 1)?.d || 'A pure sine tone. Find your own frequency.') : b.d;
   if (!tone){
     $$('#bandbar div').forEach(d => d.classList.toggle('on', d.dataset.b === b.k));
     $('#bandMarker').style.left = `calc(${clamp(Math.log(studio.beat / .5) / Math.log(100), 0, 1) * 100}% - 2px)`;
@@ -1465,7 +1490,7 @@ function updateStudioReadout(){
   if (pl.playing && pl.program?.id === 'studio'){ const p = studioProgram(); engine.retune(p.steps[0]); updateStageStatic(); refreshAll(); }
 }
 function updateStudioPlayBtn(){ const b = $('#stuPlay'); if (!b) return; const live = pl.playing && pl.program?.id === 'studio';
-  b.innerHTML = live ? '■ Stoppen' : icon('play', 16) + ' Live afspelen'; }
+  b.innerHTML = live ? '■ Stop' : icon('play', 16) + ' Play live'; }
 $('#studio').addEventListener('input', e => {
   const id = e.target.id;
   if (id === 'rBeat') studio.beat = fromPos(+e.target.value, LOG.beat);
@@ -1484,12 +1509,12 @@ $('#studio').addEventListener('click', e => {
   if (t.dataset.preset){ const v = +t.dataset.preset; if (studio.mode === 'tone'){ studio.tone = v; $('#rTone').value = toPos(v, LOG.tone); } else { studio.beat = v; $('#rBeat').value = toPos(v, LOG.beat); } updateStudioReadout(); }
   if (t.id === 'stuPlay'){
     if (pl.playing && pl.program?.id === 'studio') return finish(false);
-    if (pl.playing && !confirm(`"${pl.program.name}" stoppen en de Studio starten?`)) return;
+    if (pl.playing && !confirm(`Stop "${pl.program.name}" and start the Studio?`)) return;
     if (pl.playing) finish(false);
     studioProg = null; setProgram(studioProgram()); pl.personId = studio.person; pl.intent = ''; startSession();
   }
   if (t.id === 'stuFull'){ if (!(pl.playing && pl.program?.id === 'studio')){ if (pl.playing) return showStage(); studioProg = null; setProgram(studioProgram()); pl.personId = studio.person; } showStage(); }
-  if (t.id === 'stuSave'){ const s = studioStep(); openEditor({ id:null, name: studio.mode === 'tone' ? fmtHz(s.hz) + ' Hz toon' : bandOf(s.hz).k + ' ' + fmtHz(s.hz) + ' Hz', cat: studio.mode === 'tone' ? 'Solfeggio' : bandOf(s.hz).cat, desc:'Gemaakt in de Studio.', steps:[{ ...s }] }); }
+  if (t.id === 'stuSave'){ const s = studioStep(); openEditor({ id:null, name: studio.mode === 'tone' ? fmtHz(s.hz) + ' Hz tone' : bandOf(s.hz).k + ' ' + fmtHz(s.hz) + ' Hz', cat: studio.mode === 'tone' ? 'Solfeggio' : bandOf(s.hz).cat, desc:'Made in the Studio.', steps:[{ ...s }] }); }
 });
 
 /* ============ Mensen ============ */
@@ -1498,15 +1523,15 @@ function avatarStyle(p){ const keys = Object.keys(CATS); let h = 0; for (const c
 let editingPerson = null;
 function renderPeople(){
   $('#people').innerHTML = `
-    <div class="page-head"><h1>Mensen</h1><button class="btn primary" id="newPerson">+ Persoon toevoegen</button><p>Werk ook aan frequency healing voor anderen. Leg hun intentie vast en houd per persoon bij welke sessies je hebt gedaan.</p></div>
+    <div class="page-head"><h1>People</h1><button class="btn primary" id="newPerson">+ Add person</button><p>Do frequency healing for others too. Record their intention and keep track of the sessions you've done for each person.</p></div>
     <div class="grid">${db.people.map(p => { const ss = db.sessions.filter(s => s.personId === p.id), mins = Math.round(ss.reduce((a, s) => a + s.playedSec, 0) / 60);
       return `<div class="person">
         <div class="row" style="flex-wrap:nowrap"><span class="avatar" style="${avatarStyle(p)}">${esc(initials(p.name))}</span>
-          <div style="min-width:0"><h3>${esc(p.name)}</h3><div class="small muted">${ss.length} sessie${ss.length === 1 ? '' : 's'} · ${mins} min${ss[0] ? ' · laatst ' + new Date(ss[0].date).toLocaleDateString('nl-NL', { day:'numeric', month:'short' }) : ''}</div></div></div>
+          <div style="min-width:0"><h3>${esc(p.name)}</h3><div class="small muted">${ss.length} session${ss.length === 1 ? '' : 's'} · ${mins} min${ss[0] ? ' · last ' + new Date(ss[0].date).toLocaleDateString('en-GB', { day:'numeric', month:'short' }) : ''}</div></div></div>
         ${p.intent ? `<div class="small">🎯 ${esc(p.intent)}</div>` : ''}
         ${p.notes ? `<div class="small muted" style="white-space:pre-wrap">${esc(p.notes)}</div>` : ''}
-        <div class="row" style="margin-top:auto"><button class="btn primary sm" data-session="${p.id}">${icon('play', 14)} Sessie</button><button class="btn sm" data-log="${p.id}">Logboek</button><button class="btn sm" data-editp="${p.id}">Bewerken</button></div>
-      </div>`; }).join('') || '<div class="empty" style="grid-column:1/-1">Nog niemand toegevoegd.<br>Voeg de mensen toe voor wie je sessies doet. 💜</div>'}</div>`;
+        <div class="row" style="margin-top:auto"><button class="btn primary sm" data-session="${p.id}">${icon('play', 14)} Session</button><button class="btn sm" data-log="${p.id}">Journal</button><button class="btn sm" data-editp="${p.id}">Edit</button></div>
+      </div>`; }).join('') || '<div class="empty" style="grid-column:1/-1">No one added yet.<br>Add the people you do sessions for. 💜</div>'}</div>`;
 }
 $('#people').addEventListener('click', e => {
   const t = e.target.closest('button'); if (!t) return;
@@ -1519,14 +1544,14 @@ $('#people').addEventListener('click', e => {
 function openPerson(p){ editingPerson = p; $('#peName').value = p?.name || ''; $('#peIntent').value = p?.intent || ''; $('#peNotes').value = p?.notes || '';
   $('#peDelete').style.visibility = p ? 'visible' : 'hidden'; $('#personDlg').showModal(); }
 $('#peCancel').onclick = () => $('#personDlg').close();
-$('#peDelete').onclick = () => { if (editingPerson && confirm(`${editingPerson.name} verwijderen? De sessies in het logboek blijven bewaard.`)){
+$('#peDelete').onclick = () => { if (editingPerson && confirm(`Delete ${editingPerson.name}? Their sessions stay in the journal.`)){
   db.people = db.people.filter(x => x.id !== editingPerson.id); if (pl.personId === editingPerson.id) pl.personId = ''; save(); $('#personDlg').close(); renderPeople(); } };
 $('#personForm').onsubmit = () => { const d = { name: $('#peName').value.trim(), intent: $('#peIntent').value.trim(), notes: $('#peNotes').value.trim() };
   if (editingPerson){ Object.assign(editingPerson, d); db.sessions.forEach(s => { if (s.personId === editingPerson.id) s.personName = d.name; }); }
   else db.people.push({ id: uid(), ...d });
   save(); renderPeople(); };
 
-/* ============ Logboek ============ */
+/* ============ Journal ============ */
 let journalFilter = '';
 function renderJournal(){
   const st = stats();
@@ -1535,74 +1560,74 @@ function renderJournal(){
   list.forEach(s => {
     const dk = dayKey(s.date);
     if (dk !== lastDay){ lastDay = dk; const d = new Date(s.date), today = dayKey(new Date()), y = new Date(); y.setDate(y.getDate() - 1);
-      html += `<div class="daygroup">${dk === today ? 'Vandaag' : dk === dayKey(y) ? 'Gisteren' : d.toLocaleDateString('nl-NL', { weekday:'long', day:'numeric', month:'long', year: d.getFullYear() !== new Date().getFullYear() ? 'numeric' : undefined })}</div>`; }
+      html += `<div class="daygroup">${dk === today ? 'Today' : dk === dayKey(y) ? 'Yesterday' : d.toLocaleDateString('en-GB', { weekday:'long', day:'numeric', month:'long', year: d.getFullYear() !== new Date().getFullYear() ? 'numeric' : undefined })}</div>`; }
     const c = cat(s.cat || getProgram(s.programId)?.cat);
     html += `<div class="entry" style="--g0:${c.g[0]};--g1:${c.g[1]}"><span class="dot">${c.icon}</span>
       <div><h4>${esc(s.programName)}</h4>
-        <div class="meta">${new Date(s.date).toLocaleTimeString('nl-NL', { hour:'2-digit', minute:'2-digit' })} · ${fmtMin(s.playedSec)}${s.completed ? '' : ' (gestopt)'} · ${s.personId ? 'voor ' + esc(s.personName) : 'voor jezelf'}${s.rating ? ` · <span class="stars-static">${'★'.repeat(+s.rating)}</span>` : ''}</div>
+        <div class="meta">${new Date(s.date).toLocaleTimeString('en-GB', { hour:'2-digit', minute:'2-digit' })} · ${fmtMin(s.playedSec)}${s.completed ? '' : ' (stopped)'} · ${s.personId ? 'for ' + esc(s.personName) : 'for yourself'}${s.rating ? ` · <span class="stars-static">${'★'.repeat(+s.rating)}</span>` : ''}</div>
         ${s.intent ? `<div class="note">🎯 ${esc(s.intent)}</div>` : ''}${s.note ? `<div class="note muted">“${esc(s.note)}”</div>` : ''}</div>
-      <div class="row" style="flex-wrap:nowrap;gap:6px"><button class="tiny" data-note="${s.id}" title="Notitie">✎</button><button class="tiny" data-deln="${s.id}" title="Verwijderen">✕</button></div></div>`;
+      <div class="row" style="flex-wrap:nowrap;gap:6px"><button class="tiny" data-note="${s.id}" title="Note">✎</button><button class="tiny" data-deln="${s.id}" title="Delete">✕</button></div></div>`;
   });
   $('#journal').innerHTML = `
-    <div class="page-head"><h1>Logboek</h1>
-      <select id="jFilter" style="width:auto;border-radius:999px"><option value="">Iedereen</option><option value="__self">Mezelf</option>${db.people.map(p => `<option value="${esc(p.id)}">${esc(p.name)}</option>`).join('')}</select></div>
+    <div class="page-head"><h1>Journal</h1>
+      <select id="jFilter" style="width:auto;border-radius:999px"><option value="">Everyone</option><option value="__self">Myself</option>${db.people.map(p => `<option value="${esc(p.id)}">${esc(p.name)}</option>`).join('')}</select></div>
     <div class="kpis">
-      <div class="kpi"><b>${Math.round(st.total / 60)}</b><span>minuten in totaal</span></div>
-      <div class="kpi"><b>${st.count}</b><span>sessies</span></div>
-      <div class="kpi"><b>🔥 ${st.streak}</b><span>dagen op rij</span></div>
-      <div class="kpi"><b>${st.people}</b><span>mensen geholpen</span></div>
+      <div class="kpi"><b>${Math.round(st.total / 60)}</b><span>minutes in total</span></div>
+      <div class="kpi"><b>${st.count}</b><span>sessions</span></div>
+      <div class="kpi"><b>🔥 ${st.streak}</b><span>days in a row</span></div>
+      <div class="kpi"><b>${st.people}</b><span>people helped</span></div>
     </div>
-    ${html || '<div class="empty">Nog geen sessies. Je eerste sessie verschijnt hier. ✨</div>'}`;
+    ${html || '<div class="empty">No sessions yet. Your first session will appear here. ✨</div>'}`;
   $('#jFilter').value = journalFilter;
   $('#jFilter').onchange = e => { journalFilter = e.target.value; renderJournal(); };
 }
 $('#journal').addEventListener('click', e => {
   const t = e.target.closest('button'); if (!t) return; const s = db.sessions.find(x => x.id === (t.dataset.note || t.dataset.deln)); if (!s) return;
-  if (t.dataset.note){ const n = prompt('Notitie bij deze sessie', s.note || ''); if (n !== null){ s.note = n.trim(); save(); renderJournal(); } }
-  if (t.dataset.deln && confirm('Deze sessie verwijderen?')){ db.sessions = db.sessions.filter(x => x !== s); save(); renderJournal(); }
+  if (t.dataset.note){ const n = prompt('Note for this session', s.note || ''); if (n !== null){ s.note = n.trim(); save(); renderJournal(); } }
+  if (t.dataset.deln && confirm('Delete this session?')){ db.sessions = db.sessions.filter(x => x !== s); save(); renderJournal(); }
 });
 
 /* ============ Kennis ============ */
 const SOLF = [
-  { hz:174, n:'Fundament', d:'174 Hz: veiligheid, aarding en ontspanning van het lichaam.' },
-  { hz:285, n:'Weefsel', d:'285 Hz: traditioneel gekoppeld aan herstel en regeneratie.' },
-  { hz:396, n:'Loslaten', d:'396 Hz: angst en schuld loslaten. Wortelchakra.' },
-  { hz:417, n:'Verandering', d:'417 Hz: ruimte maken voor verandering. Sacraal chakra.' },
-  { hz:432, n:'Natuurlijk', d:'432 Hz: de "natuurlijke" stemming, warm en rustig.' },
-  { hz:528, n:'Harmonie', d:'528 Hz: de "liefdesfrequentie", voor transformatie en harmonie.' },
-  { hz:639, n:'Verbinding', d:'639 Hz: relaties en verbinding. Hartchakra.' },
-  { hz:741, n:'Expressie', d:'741 Hz: zuivering en zelfexpressie. Keelchakra.' },
-  { hz:852, n:'Intuïtie', d:'852 Hz: intuïtie en innerlijk weten. Derde oog.' },
-  { hz:963, n:'Eenheid', d:'963 Hz: eenheid en verbinding met het grotere geheel. Kruinchakra.' },
+  { hz:174, n:'Foundation', d:'174 Hz: safety, grounding and relaxation of the body.' },
+  { hz:285, n:'Tissue', d:'285 Hz: traditionally linked to recovery and regeneration.' },
+  { hz:396, n:'Letting go', d:'396 Hz: letting go of fear and guilt. Root chakra.' },
+  { hz:417, n:'Change', d:'417 Hz: making room for change. Sacral chakra.' },
+  { hz:432, n:'Natural', d:'432 Hz: the "natural" tuning, warm and calm.' },
+  { hz:528, n:'Harmony', d:'528 Hz: the "love frequency", for transformation and harmony.' },
+  { hz:639, n:'Connection', d:'639 Hz: relationships and connection. Heart chakra.' },
+  { hz:741, n:'Expression', d:'741 Hz: cleansing and self-expression. Throat chakra.' },
+  { hz:852, n:'Intuition', d:'852 Hz: intuition and inner knowing. Third eye.' },
+  { hz:963, n:'Oneness', d:'963 Hz: oneness and connection with the greater whole. Crown chakra.' },
 ];
 function renderLearn(){
   $('#learn').innerHTML = `
-    <div class="page-head"><h1>Kennis</h1><p>Achtergrond bij de frequenties en technieken in FreqHeal.</p></div>
+    <div class="page-head"><h1>Learn</h1><p>Background on the frequencies and techniques in FreqHeal.</p></div>
     <div class="learn-grid">
-      <div class="panel"><h3 style="margin-bottom:8px">Hersengolven</h3>
+      <div class="panel"><h3 style="margin-bottom:8px">Brainwaves</h3>
         ${BANDS.map(b => `<div class="bandrow"><div><b><span class="swatch" style="background:${b.c}"></span>${b.k}</b><span class="small muted">${b.a}–${b.b === 50 ? '50+' : b.b} Hz</span></div><div class="small">${b.d}</div></div>`).join('')}</div>
-      <div class="panel"><h3 style="margin-bottom:8px">Manieren van afspelen</h3>
-        <div class="bandrow"><b>🎧 Binauraal</b><div class="small">Twee iets verschillende tonen, één per oor. Je hersenen maken er zelf een beat van. Dit werkt alleen met een koptelefoon.</div></div>
-        <div class="bandrow"><b>〰️ Isochroon</b><div class="small">Eén toon die ritmisch aan en uit pulseert. Werkt ook via speakers.</div></div>
-        <div class="bandrow"><b>✨ Pure toon</b><div class="small">Een hoorbare frequentie, zoals 528 Hz. Zo worden solfeggio- en chakratonen gespeeld.</div></div>
-        <div class="bandrow"><b>🎧 Geleide ontspanning</b><div class="small">Zachte gesproken begeleiding die van je ene naar je andere oor beweegt. Er is geen frequentie die tintelingen ("braingasms") opwekt: die komen van zachte, lage geluiden en het gevoel van persoonlijke aandacht. In deze programma's klinkt de binaurale beat daarom zacht onder de stem. Gebruik een koptelefoon.</div></div>
-        <div class="bandrow"><b>🎵 Met muziek</b><div class="small">Kies in de speler bij <i>Muziek</i> een rustig stuk. De muziek wordt gestemd op de frequentie van het programma, die zelf precies hetzelfde blijft en zacht onder de muziek klinkt.</div></div>
+      <div class="panel"><h3 style="margin-bottom:8px">Ways of playing</h3>
+        <div class="bandrow"><b>🎧 Binaural</b><div class="small">Two slightly different tones, one per ear. Your brain turns them into a beat. This only works with headphones.</div></div>
+        <div class="bandrow"><b>〰️ Isochronic</b><div class="small">A single tone that pulses on and off rhythmically. Also works through speakers.</div></div>
+        <div class="bandrow"><b>✨ Pure tone</b><div class="small">An audible frequency, such as 528 Hz. This is how solfeggio and chakra tones are played.</div></div>
+        <div class="bandrow"><b>🎧 Guided relaxation</b><div class="small">Soft spoken guidance that moves from one ear to the other. There is no frequency that triggers tingles ("braingasms"): they come from soft, low sounds and the feeling of personal attention. That's why the binaural beat plays softly beneath the voice in these programs. Use headphones.</div></div>
+        <div class="bandrow"><b>🎵 With music</b><div class="small">Choose a calm piece under <i>Music</i> in the player. The music is tuned to the program's frequency, which itself stays exactly the same and plays softly beneath the music.</div></div>
       </div>
-      <div class="panel" style="grid-column:1/-1"><h3 style="margin-bottom:12px">Solfeggio-frequenties</h3>
+      <div class="panel" style="grid-column:1/-1"><h3 style="margin-bottom:12px">Solfeggio frequencies</h3>
         <div class="solf">${SOLF.map(s => `<div><b>${s.hz} Hz</b><span class="small muted">${s.n}</span></div>`).join('')}</div>
-        <p class="small muted" style="margin:12px 0 0">Deze betekenissen komen uit spirituele en energetische tradities. Ze zijn niet wetenschappelijk vastgesteld.</p></div>
-      <div class="panel"><h3 style="margin-bottom:8px">Tips voor een goede sessie</h3>
+        <p class="small muted" style="margin:12px 0 0">These meanings come from spiritual and energetic traditions. They have not been scientifically established.</p></div>
+      <div class="panel"><h3 style="margin-bottom:8px">Tips for a good session</h3>
         <div class="small" style="display:grid;gap:8px">
-          <div>🎧 Gebruik een koptelefoon voor binaurale beats.</div>
-          <div>🔉 Laag volume is genoeg: het effect zit niet in de luidheid.</div>
-          <div>🛋️ Zit of lig comfortabel, met je ogen dicht.</div>
-          <div>⏱ 15–30 minuten is ideaal. Voor slapen of meditatie mag het tot 60 minuten.</div>
-          <div>🫁 Combineer de sessie met de ademgids voor een dieper effect.</div>
-          <div>📓 Noteer na afloop hoe je je voelt. Zo ontdek je wat bij jou werkt.</div>
+          <div>🎧 Use headphones for binaural beats.</div>
+          <div>🔉 A low volume is enough: the effect isn't in the loudness.</div>
+          <div>🛋️ Sit or lie down comfortably, with your eyes closed.</div>
+          <div>⏱ 15–30 minutes is ideal. For sleep or meditation it can be up to 60 minutes.</div>
+          <div>🫁 Combine the session with the breathing guide for a deeper effect.</div>
+          <div>📓 Write down how you feel afterwards. That way you discover what works for you.</div>
         </div></div>
-      <div class="panel"><h3 style="margin-bottom:8px">Sessies voor anderen</h3>
-        <p class="small">Voeg iemand toe bij <b>Mensen</b>, start een sessie met hun naam en intentie, en houd alles bij in het logboek. Je kunt een sessie ook als WAV exporteren en sturen, zodat de ander zelf kan luisteren.</p>
-        <div class="notice">FreqHeal is bedoeld voor ontspanning en welzijn. Het vervangt geen medisch advies of medische behandeling. Luister niet tijdens het autorijden. Heb je epilepsie, dan kun je beter eerst met je arts overleggen.</div></div>
+      <div class="panel"><h3 style="margin-bottom:8px">Sessions for others</h3>
+        <p class="small">Add someone under <b>People</b>, start a session with their name and intention, and keep track of everything in the journal. You can also export a session as a WAV file and send it, so the other person can listen on their own.</p>
+        <div class="notice">FreqHeal is meant for relaxation and wellbeing. It does not replace medical advice or treatment. Don't listen while driving. If you have epilepsy, check with your doctor first.</div></div>
     </div>`;
 }
 
@@ -1617,10 +1642,10 @@ function stepRow(s){
     <td style="white-space:nowrap"><button type="button" class="tiny" data-m="up">↑</button> <button type="button" class="tiny" data-m="down">↓</button> <button type="button" class="tiny" data-m="x">✕</button></td></tr>`;
 }
 function openEditor(p){
-  editing = p; $('#progDlgTitle').textContent = p.id ? 'Programma bewerken' : 'Nieuw programma';
+  editing = p; $('#progDlgTitle').textContent = p.id ? 'Edit program' : 'New program';
   const cats = Object.keys(CATS); if (p.cat && !CATS[p.cat]) cats.push(p.cat);
   $('#pCat').innerHTML = cats.map(c => `<option value="${esc(c)}">${CATS[c]?.icon || '•'} ${esc(c)}</option>`).join('');
-  $('#pName').value = p.name; $('#pCat').value = p.cat || 'Eigen'; $('#pDesc').value = p.desc || '';
+  $('#pName').value = p.name; $('#pCat').value = p.cat || 'Custom'; $('#pDesc').value = p.desc || '';
   $('#pSteps').innerHTML = p.steps.map(stepRow).join(''); $('#progDlg').showModal();
 }
 $('#pAddStep').onclick = () => $('#pSteps').insertAdjacentHTML('beforeend', stepRow(S(432,5,'auto')));
@@ -1633,16 +1658,16 @@ $('#progForm').onsubmit = e => {
   const steps = [...$('#pSteps').children].map(tr => ({ hz: +tr.querySelector('.sHz').value, sec: Math.round(+tr.querySelector('.sMin').value * 60),
     mode: tr.querySelector('.sMode').value, carrier: tr.querySelector('.sCar').value ? +tr.querySelector('.sCar').value : null, label: tr.querySelector('.sLabel').value.trim() }))
     .filter(s => s.hz > 0 && s.sec > 0);
-  if (!steps.length){ e.preventDefault(); alert('Voeg minstens één geldige stap toe.'); return; }
+  if (!steps.length){ e.preventDefault(); alert('Add at least one valid step.'); return; }
   const p = { id: editing.id || 'u-' + uid(), name: $('#pName').value.trim(), cat: $('#pCat').value, desc: $('#pDesc').value.trim(), steps };
   const i = db.programs.findIndex(x => x.id === p.id); if (i >= 0) db.programs[i] = p; else db.programs.push(p);
-  save(); toast('Programma opgeslagen'); if ($('#discover').classList.contains('active')) renderDiscover(); else { filterCat = ''; showTab('discover'); }
+  save(); toast('Program saved'); if ($('#discover').classList.contains('active')) renderDiscover(); else { filterCat = ''; showTab('discover'); }
 };
 
 /* ============ Instellingen ============ */
 $('#settingsBtn').onclick = () => { $('#setBg').value = db.settings.bgPlay;
-  $('#bgStatus').textContent = bg.available() ? '✓ Beschikbaar. De sessie wordt afgespeeld als audiobestand en speelt door op je vergrendelscherm. De Studio blijft live.'
-    : 'Werkt alleen als je FreqHeal via internet opent (bijv. GitHub Pages), niet als lokaal bestand.' + (location.protocol === 'file:' ? '' : ' Herlaad de pagina één keer.');
+  $('#bgStatus').textContent = bg.available() ? '✓ Available. The session plays as an audio file and keeps going on your lock screen. The Studio stays live.'
+    : 'Only works when you open FreqHeal over the internet (e.g. GitHub Pages), not as a local file.' + (location.protocol === 'file:' ? '' : ' Reload the page once.');
   $('#setWave').value = db.settings.wave; $('#setFade').value = db.settings.fade; $('#setCarrier').value = db.settings.carrier; $('#setDlg').showModal(); };
 $('#setClose').onclick = () => $('#setDlg').close();
 $('#setBg').onchange = e => { db.settings.bgPlay = e.target.value; save(); };
@@ -1653,10 +1678,10 @@ $('#exportBtn').onclick = () => { const a = document.createElement('a');
   a.href = URL.createObjectURL(new Blob([JSON.stringify(db, null, 2)], { type:'application/json' }));
   a.download = 'freqheal-backup-' + dayKey(new Date()) + '.json'; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 1000); };
 $('#importFile').onchange = async e => { const f = e.target.files[0]; if (!f) return;
-  try { const d = JSON.parse(await f.text()); if (!d || !Array.isArray(d.programs) || !Array.isArray(d.sessions)) throw new Error('Onbekend formaat');
-    if (!confirm('Je huidige gegevens vervangen door deze back-up?')) return;
-    localStorage.setItem(KEY, JSON.stringify(d)); load(); render(currentTab); toast('Back-up geïmporteerd'); }
-  catch (err){ alert('Import mislukt: ' + err.message); } e.target.value = ''; };
+  try { const d = JSON.parse(await f.text()); if (!d || !Array.isArray(d.programs) || !Array.isArray(d.sessions)) throw new Error('Unknown format');
+    if (!confirm('Replace your current data with this backup?')) return;
+    localStorage.setItem(KEY, JSON.stringify(d)); load(); render(currentTab); toast('Backup imported'); }
+  catch (err){ alert('Import failed: ' + err.message); } e.target.value = ''; };
 
 /* ============ Delen via link ============ */
 const PUBLIC_URL = 'https://ronaldmartens.github.io/FreqHeal/';
@@ -1670,7 +1695,7 @@ const b64u = {
   dec(s){ const bin = atob(s.replace(/-/g, '+').replace(/_/g, '/')); return new TextDecoder().decode(Uint8Array.from(bin, c => c.charCodeAt(0))); },
 };
 function shareUrl(p, o){
-  const d = { v:1, n:p.name, c:p.cat || 'Eigen', s:p.steps.map(s => [r2(s.hz), s.sec, MODE_CODE[s.mode] || 'a', s.carrier ? r2(+s.carrier) : 0, s.label || '']) };
+  const d = { v:1, n:p.name, c:p.cat || 'Custom', s:p.steps.map(s => [r2(s.hz), s.sec, MODE_CODE[s.mode] || 'a', s.carrier ? r2(+s.carrier) : 0, s.label || '']) };
   if (p.desc) d.d = p.desc;
   if (db.settings.breath !== 'off') d.b = db.settings.breath;
   if (trackFor(p)) d.m = db.settings.track;
@@ -1692,7 +1717,7 @@ function parseShare(hash){
     if (!steps.length) return null;
     let amb = null;
     if (d.a && typeof d.a === 'object'){ amb = {}; Object.keys(AMB).forEach(k => { if (+d.a[k] > 0) amb[k] = clamp(+d.a[k], 0, 1); }); }
-    return { program: { id:'shared', name: str(d.n, 80) || 'Gedeelde sessie', cat: own(CATS, d.c) ? d.c : 'Eigen', desc: str(d.d, 300), steps, voice: own(VOICES, d.w) ? d.w : undefined },
+    return { program: { id:'shared', name: str(d.n, 80) || 'Shared session', cat: own(CATS, d.c) ? d.c : own(CAT_EN, d.c) ? CAT_EN[d.c] : 'Custom', desc: str(d.d, 300), steps, voice: own(VOICES, d.w) ? d.w : undefined },
       breath: own(BREATH, d.b) ? d.b : null, track: trackById(d.m) ? d.m : '', end: own(END, d.e) ? d.e : null, amb,
       to: str(d.to, 40), from: str(d.from, 40), msg: str(d.msg, 600), intent: str(d.i, 120) };
   } catch (e){ return null; }
@@ -1719,12 +1744,12 @@ $('#shClose').onclick = () => $('#shareDlg').close();
 $('#shCopy').onclick = async () => {
   const v = $('#shLink').value;
   try { await navigator.clipboard.writeText(v); } catch (e){ $('#shLink').select(); document.execCommand('copy'); }
-  toast('🔗 Link gekopieerd');
+  toast('🔗 Link copied');
 };
 $('#shShare').onclick = async () => {
   const url = $('#shLink').value, from = $('#shFrom').value.trim(), to = $('#shTo').value.trim();
-  const who = from ? `${from} heeft een FreqHeal-sessie voor je klaargezet` : 'er staat een FreqHeal-sessie voor je klaar';
-  const text = `${to ? 'Hoi ' + to + ', ' + who : who.charAt(0).toUpperCase() + who.slice(1)}: "${shareProg.name}" (${fmtMin(totalSec(shareProg))}). Tik op de link om te luisteren.`;
+  const who = from ? `${from} has set up a FreqHeal session for you` : 'there\'s a FreqHeal session waiting for you';
+  const text = `${to ? 'Hi ' + to + ', ' + who : who.charAt(0).toUpperCase() + who.slice(1)}: "${shareProg.name}" (${fmtMin(totalSec(shareProg))}). Tap the link to listen.`;
   if (navigator.share){ try { await navigator.share({ title:'FreqHeal · ' + shareProg.name, text, url }); } catch (e){} }
   else $('#shCopy').click();
 };
@@ -1745,25 +1770,25 @@ function openSharedFromHash(){
 const sharedSig = p => p.name + JSON.stringify(p.steps.map(s => [s.hz, s.sec, s.mode, s.carrier]));
 function showGift(s){
   const p = s.program, binaural = p.steps.some(x => resolveMode(x) === 'binaural');
-  $('#giftFrom').textContent = s.from ? `${s.from} heeft een sessie voor ${s.to || 'je'} klaargezet` : s.to ? `Een sessie voor ${s.to}` : 'Een sessie voor jou';
+  $('#giftFrom').textContent = s.from ? `${s.from} has set up a session for ${s.to || 'you'}` : s.to ? `A session for ${s.to}` : 'A session for you';
   $('#giftName').textContent = p.name;
   $('#giftMeta').textContent = `${cat(p.cat).icon} ${p.cat} · ${fmt(s.end && s.end !== 'once' ? (/^\d+$/.test(s.end) ? +s.end * 60 : Infinity) : totalSec(p))}${s.intent ? ' · 🎯 ' + s.intent : ''}`;
   $('#giftMsg').textContent = s.msg; $('#giftMsg').classList.toggle('hidden', !s.msg);
-  const tips = [binaural ? '🎧 Gebruik een koptelefoon: deze sessie bevat binaurale beats.' : '🔊 Werkt via een koptelefoon en via speakers.',
-    s.breath && s.breath !== 'off' ? '🫁 Volg de ademgids: ' + BREATH[s.breath].n + '.' : '',
-    s.amb && Object.keys(s.amb).length ? '🎶 Met ' + Object.keys(s.amb).map(k => AMB[k].n.toLowerCase()).join(', ') + '.' : '',
-    '🛋️ Ga comfortabel zitten of liggen en sluit je ogen.',
-    IS_IOS && !STANDALONE ? '📲 Tip: tik in Safari op Deel → Zet op beginscherm. Dan speelt het geluid ook door als je scherm vergrendeld is.' : ''].filter(Boolean);
+  const tips = [binaural ? '🎧 Use headphones: this session contains binaural beats.' : '🔊 Works with headphones and with speakers.',
+    s.breath && s.breath !== 'off' ? '🫁 Follow the breathing guide: ' + BREATH[s.breath].n + '.' : '',
+    s.amb && Object.keys(s.amb).length ? '🎶 With ' + Object.keys(s.amb).map(k => AMB[k].n.toLowerCase()).join(', ') + '.' : '',
+    '🛋️ Sit or lie down comfortably and close your eyes.',
+    IS_IOS && !STANDALONE ? '📲 Tip: in Safari, tap Share → Add to Home Screen. Then the sound keeps playing when your screen is locked.' : ''].filter(Boolean);
   $('#giftTips').innerHTML = tips.map(t => `<div>${esc(t)}</div>`).join('');
   const saved = db.programs.some(x => sharedSig(x) === sharedSig(p));
-  $('#giftSave').textContent = saved ? '✓ Bewaard' : '＋ Bewaar'; $('#giftSave').disabled = saved;
+  $('#giftSave').textContent = saved ? '✓ Saved' : '＋ Save'; $('#giftSave').disabled = saved;
   $('#stGift').classList.remove('hidden');
 }
 $('#giftStart').onclick = () => { $('#stGift').classList.add('hidden'); startSession(); };
 $('#giftSave').onclick = () => {
   if (!sharedProg || db.programs.some(x => sharedSig(x) === sharedSig(sharedProg))) return;
-  db.programs.push({ ...structuredClone(sharedProg), id:'u-' + uid(), desc: sharedProg.desc || (shared?.from ? 'Gedeeld door ' + shared.from + '.' : 'Gedeelde sessie.') });
-  save(); $('#giftSave').textContent = '✓ Bewaard'; $('#giftSave').disabled = true; toast('Bewaard bij je programma\'s');
+  db.programs.push({ ...structuredClone(sharedProg), id:'u-' + uid(), desc: sharedProg.desc || (shared?.from ? 'Shared by ' + shared.from + '.' : 'Shared session.') });
+  save(); $('#giftSave').textContent = '✓ Saved'; $('#giftSave').disabled = true; toast('Saved to your programs');
 };
 addEventListener('hashchange', openSharedFromHash);
 
