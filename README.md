@@ -1,76 +1,76 @@
 # FreqHeal
 
-Een web-app voor frequency healing, voor jezelf en voor anderen: binaurale beats, isochrone tonen, solfeggio- en chakrafrequenties, geluidslagen (regen, oceaan, wind, kampvuur, klankschaal, ruis), rustige muziek, klankreizen met kristallen klankschalen, geleide ontspanning met een zachte stem, een ademgids, een sessielogboek en een Studio waarin je live je eigen frequenties draait.
+A web app for frequency healing, for yourself and for others: binaural beats, isochronic tones, solfeggio and chakra frequencies, sound layers (rain, ocean, wind, campfire, singing bowl, noise), calm music, sound journeys with crystal singing bowls, guided relaxation with a soft voice, a breathing guide, a session journal and a Studio where you play your own frequencies live.
 
-Alles draait in de browser. Er is geen server en geen account nodig. Je gegevens (programma's, mensen, logboek) blijven op het apparaat waarop je de app gebruikt.
+Everything runs in the browser. There is no server and no account. Your data (programs, people, journal) stays on the device you use the app on.
 
-## Gebruiken
+## Getting started
 
-- **Online:** open de GitHub Pages-link van deze repository.
-- **iPhone:** open de link in Safari en kies **Deel → Zet op beginscherm**. FreqHeal opent dan als app op volledig scherm en werkt ook offline.
-- **Lokaal:** dubbelklik op `index.html`. Doorspelen bij een vergrendeld scherm en offline gebruik werken dan niet, omdat daar een service worker voor nodig is.
+- **Online:** open this repository's GitHub Pages link.
+- **iPhone:** open the link in Safari and choose **Share → Add to Home Screen**. FreqHeal then opens as a full-screen app and also works offline.
+- **Locally:** double-click `index.html`. Playing on with a locked screen and offline use won't work this way, because they need a service worker.
 
-## Ontdekken
+## Discover
 
-Op **Discover** staan de categorieën in vier groepen, elk in een eigen rij: *Rest & Sleep*, *Mind & Balance*, *Energy & Focus* en *Sound & Music*. Je eigen programma's staan onder *Your own*. Rechts naast de titel kies je of je de programma's als grote kaarten (**Cards**) of als compacte lijst (**List**) ziet. De app onthoudt die keuze.
+On **Discover**, the categories are arranged in four groups, each in its own row: *Rest & Sleep*, *Mind & Balance*, *Energy & Focus* and *Sound & Music*. Your own programs are under *Your own*. Next to the title you choose whether you see the programs as large cards (**Cards**) or as a compact list (**List**). The app remembers your choice.
 
-## Muziek
+## Music
 
-Er zijn 35 rustige muziekstukken: piano, harp, strijkers, space ambient en klassieke piano (Satie, Debussy, Chopin). Je kunt ze op twee manieren gebruiken.
+There are 35 calm pieces of music: piano, harp, strings, space ambient and classical piano (Satie, Debussy, Chopin). You can use them in two ways.
 
-- **Onder een frequentie:** kies in de speler bij **🎵 Music** een stuk. De frequentie van het programma klinkt dan zacht onder de muziek. De muziek wordt iets hoger of lager afgespeeld, zodat de frequentie precies op een zuivere toon van het stuk valt; de frequentie zelf verandert niet.
-- **Los, zonder frequentie:** de categorie **🎵 Music** heeft elk stuk als eigen kaart. Ook dan werken de geluidslagen (regen, oceaan, klankschaal enzovoort), de timer en de ademgids, en speelt de muziek door met een vergrendeld scherm. Via de muziekknop in de speler wissel je van stuk zonder te stoppen.
+- **Under a frequency:** in the player, pick a piece under **🎵 Music**. The program's frequency then plays softly beneath the music. The music is played slightly higher or lower so that the frequency lands exactly on a pure note of the piece; the frequency itself does not change.
+- **On its own, without a frequency:** the **🎵 Music** category has every piece as its own card. The sound layers (rain, ocean, singing bowl and so on), the timer and the breathing guide all still work, and the music keeps playing when your screen is locked. Use the music button in the player to switch pieces without stopping.
 
-De verhouding tussen muziek, frequentie en geluidslagen regel je bij **Sound layers**. De muziek zit niet in de WAV-export en wordt niet offline bewaard.
+You set the balance between music, frequency and sound layers under **Sound layers**. The music is not included in the WAV export and is not stored offline.
 
-De muziek is van Kevin MacLeod (incompetech.com), Stellardrone, Chris Zabriskie en Scott Buckley, onder Creative Commons-licenties. De klassieke opnamen zijn publiek domein of CC0. Zie [music/CREDITS.md](music/CREDITS.md) voor de volledige vermelding per stuk.
+The music is by Kevin MacLeod (incompetech.com), Stellardrone, Chris Zabriskie and Scott Buckley, under Creative Commons licenses. The classical recordings are public domain or CC0. See [music/CREDITS.md](music/CREDITS.md) for the full credit for each piece.
 
 ## Sound Journey
 
-De categorie **🔮 Sound Journey** heeft acht klankreizen met kristallen (kwarts) klankschalen, van 7 tot 30 minuten: *Chakra Crystal Journey*, *Grand Crystal Sound Journey*, *Deep Earth*, *Heart Opening*, *Moonlight Sleep Journey*, *Celestial Crystal Rain*, *Harmony at 432 Hz* en *Crystal Reset*.
+The **🔮 Sound Journey** category has eight journeys with crystal (quartz) singing bowls, from 7 to 30 minutes: *Chakra Crystal Journey*, *Grand Crystal Sound Journey*, *Deep Earth*, *Heart Opening*, *Moonlight Sleep Journey*, *Celestial Crystal Rain*, *Harmony at 432 Hz* and *Crystal Reset*.
 
-Er klinken verschillende soorten schalen (frosted, clear, alchemy en kleine hoge schalen). Ze worden met een stok langs de rand gewreven of zacht aangeslagen, en staan in de ruimte om je heen. Gebruik daarom een koptelefoon. De klankreizen zijn voor FreqHeal gesynthetiseerd en vrij te gebruiken. Je kunt ze ook als muziek onder een frequentie kiezen.
+You hear different kinds of bowls (frosted, clear, alchemy and small high bowls). They are sung by rubbing a wand around the rim or struck softly, and they are placed in the space around you, so use headphones. The sound journeys were synthesized for FreqHeal and are free to use. You can also choose them as music under a frequency.
 
 ## Guided Relaxation
 
-De categorie **🎧 Guided Relaxation** heeft drie programma's met een zachte Engelse vrouwenstem: *Whispered Sleep*, *Body Scan* en *Breathe With Me*. De stem vult alle stappen van het programma. Een binaurale beat klinkt zacht onder de stem.
+The **🎧 Guided Relaxation** category has three programs with a soft English female voice: *Whispered Sleep*, *Body Scan* and *Breathe With Me*. The voice fills every step of the program. A binaural beat plays softly beneath it.
 
-Bij **Sound layers** kies je hoe je de stem hoort:
+Under **Sound layers** you choose how you hear the voice:
 
-- **🎧 Ear to ear:** de stem beweegt van oor tot oor. Gebruik een koptelefoon.
-- **🔈 Stereo:** de stem klinkt in het midden, ook prettig via een speaker.
+- **🎧 Ear to ear:** the voice moves from ear to ear. Use headphones.
+- **🔈 Stereo:** the voice sounds in the center, which also works well on a speaker.
 
-Je kunt tijdens een sessie wisselen; de stem loopt gewoon door. Het volume van de stem regel je ook bij **Sound layers**. Er bestaat geen frequentie die ASMR-tintelingen opwekt, dus de beat is bedoeld voor ontspanning, niet voor de tintelingen. De stem is gemaakt met het open-source stemmodel Kokoro, zie [music/CREDITS.md](music/CREDITS.md).
+You can switch during a session; the voice simply keeps going. You also set the voice volume under **Sound layers**. No frequency is known to trigger ASMR tingles, so the beat is meant for relaxation, not for the tingles. The voice was made with the open-source voice model Kokoro, see [music/CREDITS.md](music/CREDITS.md).
 
-## Doorspelen bij een vergrendeld scherm
+## Playing on with a locked screen
 
-Op een telefoon wordt een sessie afgespeeld als gewoon audiobestand (WAV). `sw.js` berekent dat bestand stukje voor stukje terwijl het speelt. Daardoor:
+On a phone, a session plays as a regular audio file (WAV). `sw.js` generates that file piece by piece while it plays. As a result:
 
-- speelt het geluid door als het scherm vergrendeld is of als je een andere app opent
-- staan afspelen, pauzeren en volgende stap op je vergrendelscherm
-- dempt de stilschakelaar van de iPhone het geluid niet
+- the sound keeps playing when the screen is locked or when you open another app
+- play, pause and next step appear on your lock screen
+- the iPhone's silent switch does not mute the sound
 
-Dit kun je instellen via ⚙ → *Keep playing when the screen is locked*. De Studio speelt altijd live via Web Audio, dus die stopt wel als je het scherm vergrendelt.
+You can change this under ⚙ → *Keep playing when the screen is locked*. The Studio always plays live through Web Audio, so it does stop when you lock the screen.
 
-## Een sessie delen
+## Sharing a session
 
-Tik in de speler op **🔗 Share** of bij een programma op **Share**. Vul in voor wie de sessie is, je naam, de intentie en eventueel een persoonlijk bericht, en stuur de link via WhatsApp, Berichten of mail. Je kunt ook je geluidslagen, de ademgids en de duur meesturen.
+In the player, tap **🔗 Share**, or tap **Share** on a program. Fill in who the session is for, your name, the intention and an optional personal message, then send the link via WhatsApp, Messages or email. You can also include your sound layers, the breathing guide and the duration.
 
-De hele sessie zit in de link, achter het `#`-teken. Dat deel van de link wordt niet naar een server gestuurd, dus er wordt niets opgeslagen of geüpload. De ontvanger ziet een welkomstkaart, start de sessie met één tik en kan hem bewaren bij de eigen programma's.
+The whole session is stored in the link, after the `#` sign. That part of a link is never sent to a server, so nothing is stored or uploaded. The recipient sees a welcome card, starts the session with one tap and can save it to their own programs.
 
-## Bestanden
+## Files
 
-| Bestand | Wat |
+| File | What |
 |---|---|
-| `index.html` | De hele app: interface, audio-engine en opslag |
-| `music/` | Muziekstukken, klankreizen, gesproken begeleiding en licentievermelding |
-| `sw.js` | Service worker voor offline gebruik en het afspelen op de achtergrond |
-| `manifest.webmanifest`, `icons/` | Instellingen en iconen voor installatie als app |
+| `index.html` | The whole app: interface, audio engine and storage |
+| `music/` | Music, sound journeys, guided voices and license credits |
+| `sw.js` | Service worker for offline use and background playback |
+| `manifest.webmanifest`, `icons/` | Settings and icons for installing as an app |
 
-## Back-up
+## Backup
 
-Ga naar ⚙ → **⬇ Export** voor een JSON-back-up van al je gegevens. Met **⬆ Import** zet je die terug, bijvoorbeeld op een ander apparaat.
+Go to ⚙ → **⬇ Export** for a JSON backup of all your data. Use **⬆ Import** to restore it, for example on another device.
 
 ---
 
-FreqHeal is bedoeld voor ontspanning en welzijn. Het vervangt geen medisch advies of medische behandeling.
+FreqHeal is meant for relaxation and well-being. It does not replace medical advice or treatment.
