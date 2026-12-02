@@ -45,8 +45,9 @@ h1,h2,h3{margin:0;letter-spacing:-.01em}
   border-bottom:1px solid var(--line)}
 /* het glaseffect zit op een laag eronder: backdrop-filter op .top zelf zou de vaste menubalk (mobiel, onderaan) in de kopbalk opsluiten */
 .top::before{content:'';position:absolute;inset:0;z-index:-1;background:rgba(9,10,16,.72);backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px)}
+.logo-orb svg{width:17px;height:17px;margin-top:1px;filter:drop-shadow(0 1px 1.5px rgba(43,31,122,.9))}
 .brand{display:flex;align-items:center;gap:10px;text-decoration:none;color:inherit;cursor:pointer;font-weight:800;font-size:20px;letter-spacing:-.02em}
-.logo-orb{width:26px;height:26px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#fff 0,#c4b8ff 18%,#8b7bff 45%,#2b1f7a 100%);
+.logo-orb{width:30px;height:30px;display:grid;place-items:center;color:#fff;flex:none;border-radius:50%;background:radial-gradient(circle at 35% 30%,#fff 0,#c4b8ff 18%,#8b7bff 45%,#2b1f7a 100%);
   box-shadow:0 0 18px rgba(139,123,255,.7);animation:breathe 6s ease-in-out infinite}
 .brand .word{background:linear-gradient(90deg,#fff,#c9c2ff 60%,#7fe7dc);-webkit-background-clip:text;background-clip:text;color:transparent}
 @keyframes breathe{50%{transform:scale(1.12);box-shadow:0 0 28px rgba(139,123,255,.9)}}
@@ -352,7 +353,7 @@ th{font-size:12px;color:var(--muted);font-weight:500;text-transform:uppercase;le
 </head>
 <body>
 <header class="top">
-  <a class="brand" href="./" id="brandHome" title="Home" aria-label="FreqHeal, home"><span class="logo-orb"></span><span class="word">FreqHeal</span></a>
+  <a class="brand" href="./" id="brandHome" title="Home" aria-label="FreqHeal, home"><span class="logo-orb"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3.5 11 12 4l8.5 7"/><path d="M6 10v9.5h4.2V15h3.6v4.5H18V10"/></svg></span><span class="word">FreqHeal</span></a>
   <nav id="nav">
     <button data-tab="discover" class="active"><span>✦</span>Discover</button>
     <button data-tab="studio"><span>◎</span>Studio</button>
