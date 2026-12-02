@@ -42,7 +42,9 @@ h1,h2,h3{margin:0;letter-spacing:-.01em}
 
 /* Header */
 .top{position:sticky;top:0;z-index:20;display:flex;align-items:center;gap:18px;padding:max(14px,env(safe-area-inset-top)) max(20px,env(safe-area-inset-right)) 14px max(20px,env(safe-area-inset-left));
-  background:rgba(9,10,16,.72);backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px);border-bottom:1px solid var(--line)}
+  border-bottom:1px solid var(--line)}
+/* het glaseffect zit op een laag eronder: backdrop-filter op .top zelf zou de vaste menubalk (mobiel, onderaan) in de kopbalk opsluiten */
+.top::before{content:'';position:absolute;inset:0;z-index:-1;background:rgba(9,10,16,.72);backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px)}
 .brand{display:flex;align-items:center;gap:10px;text-decoration:none;color:inherit;cursor:pointer;font-weight:800;font-size:20px;letter-spacing:-.02em}
 .logo-orb{width:26px;height:26px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#fff 0,#c4b8ff 18%,#8b7bff 45%,#2b1f7a 100%);
   box-shadow:0 0 18px rgba(139,123,255,.7);animation:breathe 6s ease-in-out infinite}
@@ -1531,6 +1533,13 @@ const DISC_VIEWS = { cards:['▭', 'Cards'], list:['☰', 'List'] };
 const discView = () => DISC_VIEWS[db.settings.discView] ? db.settings.discView : 'cards';
 const moodRow = (n, i, tiles) => `<div class="mgroup"><div class="mgroup-h">${i} ${n}</div><div class="moods-wrap"><button class="mv l off" data-mv="-1" aria-label="Scroll left">‹</button><div class="moods">${tiles}</div><button class="mv r" data-mv="1" aria-label="Scroll right">›</button></div></div>`;
 const groupOf = p => { const k = CATS[p.cat] ? p.cat : 'Custom'; return CAT_GROUPS.find(g => g.c.includes(k)) || CAT_GROUPS[CAT_GROUPS.length - 1]; };
+// na het kiezen van een categorie: naar de programma's scrollen (anders lijkt er op de telefoon niets te gebeuren)
+function scrollToPrograms(){
+  const tb = $('#discover .toolbar'); if (!tb) return;
+  const head = $('.top').getBoundingClientRect().bottom, y = tb.getBoundingClientRect().top;
+  if (y > head + 4 && y < innerHeight * .45) return; // staat al mooi in beeld
+  scrollTo({ top: Math.max(0, y + scrollY - head - 10), behavior: 'smooth' });
+}
 function renderDiscGrid(){
   const q = search.toLowerCase();
   const list = allPrograms().filter(p => (filterCat ? (CATS[p.cat] ? p.cat : 'Custom') === filterCat : p.cat !== 'Music' || !!q) &&
@@ -1550,7 +1559,7 @@ $('#discover').addEventListener('click', e => {
   if (t.dataset.fav){ e.stopPropagation(); return toggleFav(t.dataset.fav); }
   if (t.dataset.dview){ db.settings.discView = t.dataset.dview; save(); $('#discover').dataset.view = discView();
     $$('[data-dview]').forEach(b => b.classList.toggle('on', b.dataset.dview === discView())); $$('#discover .crow').forEach(m => { m.scrollLeft = 0; moodArrows(m); }); return; }
-  if (t.dataset.cat !== undefined){ filterCat = filterCat === t.dataset.cat ? '' : t.dataset.cat; return renderDiscover(); }
+  if (t.dataset.cat !== undefined){ filterCat = filterCat === t.dataset.cat ? '' : t.dataset.cat; renderDiscover(); return scrollToPrograms(); }
   if (t.hasAttribute('data-new')) return openEditor({ id:null, name:'', cat:'Custom', desc:'', steps:[S(528,5,'auto')] });
   if (t.hasAttribute('data-clearperson')){ pl.personId = ''; pl.intent = ''; return renderDiscover(); }
   if (t.dataset.copy){ const p = getProgram(t.dataset.copy); return openEditor({ ...structuredClone(p), id:null, name:p.name + ' (custom)' }); }
