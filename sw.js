@@ -3,7 +3,7 @@
  * 2. Achtergrondaudio: levert een sessie als "gewoon" WAV-bestand (/fh-stream/<id>.wav),
  *    dat sample voor sample wordt berekend. iOS speelt zo'n audiobestand door bij een vergrendeld scherm.
  */
-const VERSION = 'fh-app-v14';
+const VERSION = 'fh-app-v22';
 const SESSIONS = 'fh-sessions';
 const SHELL = ['./', './index.html', './manifest.webmanifest', './icons/icon-192.png', './icons/icon-512.png', './icons/apple-touch-icon.png'];
 
@@ -70,6 +70,7 @@ function makeSynth(cfg, amb){
   }
 
   function voice(s, tau, o){
+    if (s.mode === 'none'){ o[0] = o[1] = 0; return; } // alleen muziek: geen frequentie
     if (s.mode === 'tone'){
       const x = TAU * s.hz * tau; let v = 0;
       if (wave === 'sine') v = Math.sin(x) * .9;
